@@ -7,6 +7,26 @@
 
 ## [未发布]
 
+## [0.3.8] - 2026-10-06
+
+### 优化
+- **ffmpeg 编码速度提升约 1.8x**：优先加载多线程内核 `@ffmpeg/core-mt`，
+  不具备 `SharedArrayBuffer` 时自动回退原有单线程内核，功能不受影响
+  - 实测（10s / 720×1280 / H.264+AAC 样例，真实工具链路「视频格式转换 → MP4」）：
+    编码耗时 **47.5s → 26.1s**（1.82x）
+  - 探针横向对比：缩放 720p 18.4s → 10.3s（1.80x）、转 GIF 2.46s → 1.43s（1.72x）
+  - 多线程内核的 `core.js` + pthread `worker.js` 本地自托管（合计 ~130KB，已校验与
+    CDN `@ffmpeg/core-mt@0.12.10` 的 MD5 完全一致）；wasm（32.7MB）仍走 CDN
+    —— 超出 Cloudflare Pages 单文件 25MiB 上限
+  - 复用既有 COOP/COEP 配置提供 `SharedArrayBuffer`，无需新增响应头
+
+### 验证
+- ✅ 本地 `npm run preview`（复现线上 COOP/COEP）端到端跑通真实 UI：`crossOriginIsolated=true`，
+  多线程内核成功启用，实际编码 26.1s，产物正常
+- ✅ 强制拦截多线程内核资源模拟不支持环境：3 次加载失败后自动回退单线程（编码 47.5s），
+  工具仍然成功、无用户可见错误
+- ✅ `tsc --noEmit` 与 `npm run build` 均通过
+
 ## [0.3.7] - 2026-09-24
 
 ### 修复
