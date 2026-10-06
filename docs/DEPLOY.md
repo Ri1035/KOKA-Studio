@@ -16,6 +16,28 @@
 
 ## 部署历史
 
+### 2026-10-06 v0.3.8 — ffmpeg 换用多线程内核，编码速度提升约 1.8x
+
+- **版本**: v0.3.8
+- **部署时间**: 2026-10-06
+- **部署人**: VideoKit Dev
+- **Commit**: 716ab16（tag `v0.3.8`）
+- **部署地址**: https://29afcdef.videokit-9kp.pages.dev （生产别名 https://videokit-9kp.pages.dev）
+- **变更**:
+  - ffmpeg 引擎优先加载多线程内核 `@ffmpeg/core-mt`；不具备 `SharedArrayBuffer` 时
+    自动回退原有单线程内核，功能不受影响
+    - `core.js` + pthread `worker.js` 本地自托管（合计 ~130KB，MD5 与 CDN
+      `@ffmpeg/core-mt@0.12.10` 完全一致）；wasm（32.7MB）仍走 CDN
+      —— 超出 Cloudflare Pages 单文件 25MiB 上限
+    - 复用既有 COOP/COEP 配置提供 `SharedArrayBuffer`，未新增响应头
+- **验证**:
+  - ✅ HTTP 200，COOP/COEP headers 生效
+  - ✅ 线上主包 `index-u442Ksg-.js` 与本地 `npm run build` 产物一致，构建内含版本号 `0.3.8`
+  - ✅ `/ffmpeg-core-mt/ffmpeg-core.js`（128,947B）与 `ffmpeg-core.worker.js`（2,115B）线上 200
+  - ✅ 线上真实端到端（10s / 720×1280 / H.264+AAC 样例，「视频格式转换 → MP4」）：
+    `crossOriginIsolated=true`，多线程内核成功启用、未回退，**实际编码 26.0s**（单线程基线 47.5s）
+  - ✅ 拦截多线程内核资源模拟不支持环境：3 次失败后自动回退单线程（47.5s），工具仍成功、无用户可见错误
+
 ### 2026-09-24 v0.3.7 — 修复视频/音频拼接异构输入产出坏文件
 
 - **版本**: v0.3.7
