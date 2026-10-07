@@ -128,6 +128,14 @@ export function useCollage() {
     }
   }, [style, exportOptions])
 
+  // —— 切换布局模板时复位「单框调整」——
+  // 框体权重是叠加在「旧模板的行列」上的，直接套到新模板会按错误的行列分配、看起来像错位；
+  // 因此换模板（或换图片数量）时一律清空，保证「模板调换」后是干净的初始构图。
+  const layoutId = layout.id
+  useEffect(() => {
+    setCellTrack({})
+  }, [layoutId])
+
   const setCount = useCallback((next: number) => {
     setCountRaw((prev) => {
       const clamped = Math.min(MAX_COUNT, Math.max(MIN_COUNT, Math.round(next)))
@@ -206,13 +214,6 @@ export function useCollage() {
     })
   }, [])
 
-  const moveSlot = useCallback(
-    (from: number, direction: -1 | 1) => {
-      swapSlots(from, from + direction)
-    },
-    [swapSlots],
-  )
-
   const updateTransform = useCallback((id: string, patch: Partial<PhotoTransform>) => {
     setTransforms((prev) => ({
       ...prev,
@@ -283,10 +284,6 @@ export function useCollage() {
     setTexts((prev) => prev.filter((item) => item.id !== id))
   }, [])
 
-  const clearTexts = useCallback(() => {
-    setTexts([])
-  }, [])
-
   // —— 单格边框 ——
   const updateCellBorder = useCallback((cellName: string, patch: Partial<CellBorder>) => {
     setCellBorders((prev) => ({
@@ -295,28 +292,12 @@ export function useCollage() {
     }))
   }, [])
 
-  const removeCellBorder = useCallback((cellName: string) => {
-    setCellBorders((prev) => {
-      const next = { ...prev }
-      delete next[cellName]
-      return next
-    })
-  }, [])
-
   // —— 单格大小 ——
   const updateCellSize = useCallback((cellName: string, patch: Partial<CellSizeScale>) => {
     setCellSizes((prev) => ({
       ...prev,
       [cellName]: { ...(prev[cellName] ?? { w: 1, h: 1 }), ...patch },
     }))
-  }, [])
-
-  const resetCellSize = useCallback((cellName: string) => {
-    setCellSizes((prev) => {
-      const next = { ...prev }
-      delete next[cellName]
-      return next
-    })
   }, [])
 
   // —— 自适应框体调整 ——
@@ -342,6 +323,19 @@ export function useCollage() {
     })
   }, [])
 
+  /** 直接设定某格的框体权重（「单框调整」滑条的绝对取值）；w/h 都回到 1 时移除记录 */
+  const setCellTrackScale = useCallback((cellName: string, scale: CellSizeScale) => {
+    setCellTrack((prev) => {
+      const clampTrack = (v: number) => Math.min(3, Math.max(1 / 3, v))
+      const w = clampTrack(scale.w)
+      const h = clampTrack(scale.h)
+      const next = { ...prev }
+      if (Math.abs(w - 1) <= 1e-6 && Math.abs(h - 1) <= 1e-6) delete next[cellName]
+      else next[cellName] = { w, h }
+      return next
+    })
+  }, [])
+
   // —— 浮层素材 ——
   const addOverlay = useCallback((overlay: AssetOverlay) => {
     setOverlays((prev) => [...prev, overlay])
@@ -353,10 +347,6 @@ export function useCollage() {
 
   const removeOverlay = useCallback((id: string) => {
     setOverlays((prev) => prev.filter((o) => o.id !== id))
-  }, [])
-
-  const clearOverlays = useCallback(() => {
-    setOverlays([])
   }, [])
 
   /** 与格子顺序对齐的槽位（不足为 null） */
@@ -403,7 +393,6 @@ export function useCollage() {
     removePhoto,
     replacePhotoAt,
     swapSlots,
-    moveSlot,
     // 变换
     transforms,
     updateTransform,
@@ -413,25 +402,22 @@ export function useCollage() {
     addText,
     updateText,
     removeText,
-    clearTexts,
     // 单格边框
     cellBorders,
     updateCellBorder,
-    removeCellBorder,
     // 单格大小
     cellSizes,
     updateCellSize,
-    resetCellSize,
     // 自适应框体调整
     cellTrack,
     resizeCell,
     resetCellTrack,
+    setCellTrackScale,
     // 浮层素材
     overlays,
     addOverlay,
     updateOverlay,
     removeOverlay,
-    clearOverlays,
     // 水印
     watermark,
     setWatermark,

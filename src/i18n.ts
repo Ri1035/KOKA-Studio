@@ -9,7 +9,7 @@ type Value = string | ((n: number) => string)
 const zh: Record<string, Value> = {
   appTitle: '拼图编辑器',
   appTagline: '本地处理 · 图片不上传',
-  appVersion: 'v1.12.1',
+  appVersion: 'v1.13.0',
 
   tabLayout: '布局',
   tabStyle: '样式',
@@ -69,6 +69,9 @@ const zh: Record<string, Value> = {
   layoutPreset: '布局',
   layoutCount: (n) => `${n} 种布局`,
   currentLayout: '当前布局',
+  layoutPrev: '上一个',
+  layoutNext: '下一个',
+  layoutShuffle: '随机换一个',
 
   canvasRatio: '画布比例',
   ratioAuto: '自动',
@@ -118,6 +121,11 @@ const zh: Record<string, Value> = {
   // 单格调整
   cellEnlarge: '放大格子',
   cellShrink: '缩小格子',
+  cellFrame: '框体调整',
+  cellFrameWidth: '框体宽度',
+  cellFrameHeight: '框体高度',
+  cellFrameReset: '重置框体',
+  cellFrameHint: '调整该格宽高，同行 / 同列的其它框体自动收缩重排（画布比例设为「自动」时会随之微调）',
   cellBorder: '边框',
   cellBorderWidth: '边框宽度',
   cellBorderColor: '边框颜色',
@@ -280,7 +288,7 @@ const zh: Record<string, Value> = {
 const en: Record<string, Value> = {
   appTitle: 'Collage Editor',
   appTagline: 'Runs locally · never uploaded',
-  appVersion: 'v1.12.1',
+  appVersion: 'v1.13.0',
 
   tabLayout: 'Layout',
   tabStyle: 'Style',
@@ -340,6 +348,9 @@ const en: Record<string, Value> = {
   layoutPreset: 'Layout',
   layoutCount: (n) => `${n} layouts`,
   currentLayout: 'Current layout',
+  layoutPrev: 'Previous',
+  layoutNext: 'Next',
+  layoutShuffle: 'Shuffle',
 
   canvasRatio: 'Canvas ratio',
   ratioAuto: 'Auto',
@@ -389,6 +400,11 @@ const en: Record<string, Value> = {
   // Cell adjustment
   cellEnlarge: 'Enlarge cell',
   cellShrink: 'Shrink cell',
+  cellFrame: 'Cell frame',
+  cellFrameWidth: 'Frame width',
+  cellFrameHeight: 'Frame height',
+  cellFrameReset: 'Reset frame',
+  cellFrameHint: 'Adjust this cell’s width / height; neighbours in the same row or column reflow automatically (the canvas ratio adapts when set to "Auto")',
   cellBorder: 'Border',
   cellBorderWidth: 'Border width',
   cellBorderColor: 'Border color',

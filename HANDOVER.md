@@ -50,7 +50,7 @@ src/
 ├── lib/
 │   ├── official-layouts.ts    # 官方布局矩阵（145 套，权威数据源）
 │   ├── layouts.ts             # 矩阵 → GridLayout 转换 + 校验
-│   ├── geometry.ts            # 网格求解（solveLayout/hitTest/toCssGrid）
+│   ├── geometry.ts            # 网格求解（solveLayout/applyTrackScale/toCssGrid）
 │   ├── render.ts              # Canvas 渲染引擎（BASE_WIDTH=1600 设计基准）
 │   │                          #   · effectiveStyle() 无缝模式强制 0 间距
 │   │                          #   · drawPhoto 统一平移数学 cx = centerX + offsetX×(cell.w−dw)

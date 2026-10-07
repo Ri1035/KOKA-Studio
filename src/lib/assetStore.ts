@@ -143,11 +143,6 @@ export function getAssetBackend(): AssetBackend {
   return backend
 }
 
-/** 仅为调试/预留：允许测试注入假后端 */
-export function _setAssetBackendForTest(next: AssetBackend | null): void {
-  backend = next
-}
-
 let seed = 0
 function uid(): string {
   seed += 1

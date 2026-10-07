@@ -12,6 +12,7 @@ import {
   Plus,
   Minus,
   Square,
+  SlidersHorizontal,
 } from 'lucide-react'
 import type { AssetOverlay, PhotoTransform, TextItem } from '../types'
 import { DEFAULT_TRANSFORM, computeRatio, drawCollage, effectiveStyle } from '../lib/render'
@@ -101,6 +102,7 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
   const [zoomHint, setZoomHint] = useState<string | null>(null)
   const [isDropping, setIsDropping] = useState(false)
   const [borderPopupIndex, setBorderPopupIndex] = useState<number | null>(null)
+  const [framePopupIndex, setFramePopupIndex] = useState<number | null>(null)
   const [selectedOverlayId, setSelectedOverlayId] = useState<string | null>(null)
   const [overlayBorderOpen, setOverlayBorderOpen] = useState(false)
 
@@ -400,6 +402,8 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
         setSelectedOverlayId(null)
         setSelectedIndex(null)
         setOverlayBorderOpen(false)
+        setBorderPopupIndex(null)
+        setFramePopupIndex(null)
         onSelectText(null)
       }
     }
@@ -712,6 +716,10 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
   const toolbarPhoto = toolbarIndex != null ? slots[toolbarIndex] : null
   const toolbarCell = toolbarIndex != null && solved ? solved.cells[solved.names[toolbarIndex]] : null
   const toolbarTransform = toolbarPhoto ? (store.transforms[toolbarPhoto.id] ?? DEFAULT_TRANSFORM) : null
+  // 「单框调整」：该格当前的框体权重（1 = 原始大小），以及是否被调整过
+  const toolbarCellName = toolbarIndex != null && solved ? (solved.names[toolbarIndex] ?? null) : null
+  const toolbarTrack = (toolbarCellName ? store.cellTrack[toolbarCellName] : undefined) ?? { w: 1, h: 1 }
+  const isFrameTracked = Math.abs(toolbarTrack.w - 1) > 1e-6 || Math.abs(toolbarTrack.h - 1) > 1e-6
 
   // ---------- 选中图片控制条（单图缩放 / 适应 / 居中 / 还原） ----------
   const selectedPhoto = selectedIndex != null ? slots[selectedIndex] : null
@@ -842,6 +850,7 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
             onPointerLeave={() => {
               scheduleClearHover()
               setBorderPopupIndex(null)
+              setFramePopupIndex(null)
             }}
           >
             <div className="slot-toolbar">
@@ -913,6 +922,20 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
                   >
                     <Minus size={14} />
                   </button>
+                  {/* 单框调整：独立设定该格的宽 / 高权重，其它框体自适应重排 */}
+                  <button
+                    type="button"
+                    className={isFrameTracked ? 'is-active' : ''}
+                    title={t('cellFrame')}
+                    aria-label={t('cellFrame')}
+                    onClick={() => {
+                      setBorderPopupIndex(null)
+                      const idx = framePopupIndex === toolbarIndex ? null : toolbarIndex
+                      setFramePopupIndex(idx)
+                    }}
+                  >
+                    <SlidersHorizontal size={14} />
+                  </button>
                   {/* 边框 */}
                   <button
                     type="button"
@@ -920,6 +943,7 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
                     title={t('cellBorder')}
                     aria-label={t('cellBorder')}
                     onClick={() => {
+                      setFramePopupIndex(null)
                       const idx = borderPopupIndex === toolbarIndex ? null : toolbarIndex
                       setBorderPopupIndex(idx)
                     }}
@@ -936,6 +960,7 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
                       setSelectedIndex(null)
                       setHoverIndex(null)
                       setBorderPopupIndex(null)
+                      setFramePopupIndex(null)
                     }}
                   >
                     <Trash2 size={14} />
@@ -1024,6 +1049,55 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
                     })}
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* 单框调整弹出面板：独立设定该格宽 / 高 */}
+            {framePopupIndex != null && solved && toolbarIndex != null && framePopupIndex === toolbarIndex && toolbarCellName && (
+              <div className="border-popup" style={{ marginTop: 4 }}>
+                <div className="field">
+                  <div className="field-head">
+                    <span className="field-label">{t('cellFrameWidth')}</span>
+                    <span className="field-value">{Math.round(toolbarTrack.w * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    className="slider"
+                    min={33}
+                    max={300}
+                    step={1}
+                    value={Math.round(toolbarTrack.w * 100)}
+                    onChange={(e) =>
+                      store.setCellTrackScale(toolbarCellName, { w: Number(e.target.value) / 100, h: toolbarTrack.h })
+                    }
+                  />
+                </div>
+                <div className="field">
+                  <div className="field-head">
+                    <span className="field-label">{t('cellFrameHeight')}</span>
+                    <span className="field-value">{Math.round(toolbarTrack.h * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    className="slider"
+                    min={33}
+                    max={300}
+                    step={1}
+                    value={Math.round(toolbarTrack.h * 100)}
+                    onChange={(e) =>
+                      store.setCellTrackScale(toolbarCellName, { w: toolbarTrack.w, h: Number(e.target.value) / 100 })
+                    }
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  style={{ width: '100%' }}
+                  onClick={() => store.resetCellTrack(toolbarCellName)}
+                >
+                  {t('cellFrameReset')}
+                </button>
+                <div className="field-hint">{t('cellFrameHint')}</div>
               </div>
             )}
           </div>

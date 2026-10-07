@@ -27,6 +27,19 @@ export function LayoutPanel({ store }: { store: CollageStore }) {
   const { t } = useI18n()
   const { count, setCount, layouts, layout, setLayoutIndex, layoutIndex } = store
 
+  // 模板调换：在当前图片数量下按顺序轮换布局模板
+  const total = layouts.length
+  const step = (delta: number) => {
+    if (total <= 1) return
+    setLayoutIndex((layoutIndex + delta + total) % total)
+  }
+  const shuffle = () => {
+    if (total <= 1) return
+    let next = layoutIndex
+    while (next === layoutIndex) next = Math.floor(Math.random() * total)
+    setLayoutIndex(next)
+  }
+
   return (
     <>
       <section>
@@ -52,6 +65,17 @@ export function LayoutPanel({ store }: { store: CollageStore }) {
       <section>
         <div className="section-title">
           {t('layoutPreset')} · {t('layoutCount', layouts.length)}
+        </div>
+        <div className="ratio-row" style={{ marginBottom: 8 }}>
+          <button type="button" className="ratio-btn" disabled={total <= 1} onClick={() => step(-1)}>
+            {t('layoutPrev')}
+          </button>
+          <button type="button" className="ratio-btn" disabled={total <= 1} onClick={() => step(1)}>
+            {t('layoutNext')}
+          </button>
+          <button type="button" className="ratio-btn" disabled={total <= 1} onClick={shuffle}>
+            {t('layoutShuffle')}
+          </button>
         </div>
         <div className="layout-grid">
           {layouts.map((item, index) => (
