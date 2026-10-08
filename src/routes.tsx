@@ -14,6 +14,17 @@ import HtmlPreviewTool from './tools/html-preview'
 /** cronstrue/i18n 体积较大，懒加载拆分 chunk */
 const CrontabTool = lazy(() => import('./tools/crontab'))
 
+/** M3 颜色 + 图像工具（依赖库较大，统一懒加载保持主包体积） */
+const ColorPickerTool = lazy(() => import('./tools/color-picker'))
+const ColorConverterTool = lazy(() => import('./tools/color-converter'))
+const SvgTool = lazy(() => import('./tools/svg'))
+const QrCodeTool = lazy(() => import('./tools/qrcode'))
+const BarcodeTool = lazy(() => import('./tools/barcode'))
+const ImageBase64Tool = lazy(() => import('./tools/image-base64'))
+const ImageCropTool = lazy(() => import('./tools/image-crop'))
+const ImageCompressTool = lazy(() => import('./tools/image-compress'))
+const ImageSplitTool = lazy(() => import('./tools/image-split'))
+
 /** 工具分类（与侧边栏导航一致） */
 export const CATEGORIES = ['开发工具', '时间工具', '颜色工具', '图像工具', '内容工具', '位置工具'] as const
 export type ToolCategory = (typeof CATEGORIES)[number]
@@ -63,16 +74,16 @@ export const TOOLS: ToolDef[] = [
   // —— 时间工具 ——
   { id: 'timestamp', name: '时间戳转换', path: '/tools/timestamp', category: '时间工具', desc: '时间戳与日期互转', status: 'ready', component: TimestampConverter },
   // —— 颜色工具 ——
-  planned('color-picker', '颜色拾取', '颜色工具', '屏幕取色与色板'),
-  planned('color-converter', '颜色转换', '颜色工具', 'HEX/RGB/HSL/HSV/CMYK/LAB/XYZ 互转'),
+  { id: 'color-picker', name: '颜色拾取', path: '/tools/color-picker', category: '颜色工具', desc: '屏幕取色与色板', status: 'ready', component: ColorPickerTool },
+  { id: 'color-converter', name: '颜色转换', path: '/tools/color-converter', category: '颜色工具', desc: 'HEX/RGB/HSL/HSV/CMYK/LAB/XYZ 互转', status: 'ready', component: ColorConverterTool },
   // —— 图像工具 ——
-  planned('svg', 'SVG 工具', '图像工具', 'SVG 编辑、格式化与优化'),
-  planned('qrcode', '二维码', '图像工具', '生成自定义二维码'),
-  planned('barcode', '条形码', '图像工具', '生成 EAN/UPC/Code128 条形码'),
-  planned('image-base64', '图片转 Base64', '图像工具', '图片转为 Base64 字符串'),
-  planned('image-crop', '图片裁剪', '图像工具', '自由裁剪与比例锁定'),
-  planned('image-compress', '图片压缩', '图像工具', '压缩图片体积并预览对比'),
-  planned('image-split', '图片分割', '图像工具', '按网格分割图片'),
+  { id: 'svg', name: 'SVG 工具', path: '/tools/svg', category: '图像工具', desc: 'SVG 编辑、格式化与优化', status: 'ready', component: SvgTool },
+  { id: 'qrcode', name: '二维码', path: '/tools/qrcode', category: '图像工具', desc: '生成自定义二维码', status: 'ready', component: QrCodeTool },
+  { id: 'barcode', name: '条形码', path: '/tools/barcode', category: '图像工具', desc: '生成 EAN/UPC/Code128 条形码', status: 'ready', component: BarcodeTool },
+  { id: 'image-base64', name: '图片转 Base64', path: '/tools/image-base64', category: '图像工具', desc: '图片转为 Base64 字符串', status: 'ready', component: ImageBase64Tool },
+  { id: 'image-crop', name: '图片裁剪', path: '/tools/image-crop', category: '图像工具', desc: '自由裁剪与比例锁定', status: 'ready', component: ImageCropTool },
+  { id: 'image-compress', name: '图片压缩', path: '/tools/image-compress', category: '图像工具', desc: '压缩图片体积并预览对比', status: 'ready', component: ImageCompressTool },
+  { id: 'image-split', name: '图片分割', path: '/tools/image-split', category: '图像工具', desc: '按网格分割图片', status: 'ready', component: ImageSplitTool },
   // —— 内容工具 ——
   planned('markdown', 'Markdown 预览', '内容工具', '实时渲染 Markdown'),
   planned('mermaid', 'Mermaid 图表', '内容工具', '绘制流程图与时序图'),
