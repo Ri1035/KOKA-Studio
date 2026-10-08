@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Circle, Square, Triangle } from '../components/Geometry'
 import { CATEGORIES, TOOLS, readyCount, toolsByCategory } from '../routes'
+import { APP_VERSION } from '../version'
 
 function ToolCard({ name, desc, path, status }: (typeof TOOLS)[number]) {
   return (
@@ -71,7 +72,7 @@ export default function Home() {
 
       <footer className="mt-16 border-t-2 border-black pt-6 text-sm text-gray-500">
         <p>
-          TOOLBOX v1.0 · 全部工具在浏览器本地运行，不上传任何数据 · 源码见 GitHub
+          TOOLBOX {APP_VERSION} · 全部工具在浏览器本地运行，不上传任何数据 · 源码见 GitHub
         </p>
       </footer>
     </div>

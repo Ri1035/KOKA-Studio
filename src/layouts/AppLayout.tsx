@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { CATEGORIES, TOOLS, readyCount, toolsByCategory } from '../routes'
+import { APP_VERSION } from '../version'
 
 function Logo() {
   return (
@@ -56,7 +57,7 @@ function Sidebar() {
       </nav>
       <div className="border-t border-white/20 px-5 py-4 text-xs text-white/50">
         <p className="font-bold text-white/80">TOOLBOX</p>
-        <p>v1.0 · {TOOLS.length} 个工具 · {readyCount} 个已上线</p>
+        <p>{APP_VERSION} · {TOOLS.length} 个工具 · {readyCount} 个已上线</p>
       </div>
     </aside>
   )
