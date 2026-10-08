@@ -2,6 +2,30 @@
 
 版本规则：`v1.0` 起步，逢 10 进 1（v1.0 → v1.1 → … → v1.9 → v2.0）。
 
+## v1.2（2026-10-08）— M3 颜色 + 图像组
+
+### 新增
+
+- 9 个工具上线（已上线 20/25）：
+  - 颜色拾取：EyeDropper 屏幕取色 + 常用色板 + 多格式色值展示
+  - 颜色转换：HEX/RGB/HSL/HSV/CMYK/LAB/XYZ 任意互转（D65/sRGB 标准算法，自动识别输入格式）
+  - 二维码：内容 / 尺寸 / 纠错级别（L/M/Q/H）/ 前景背景色，qrcode 库生成 PNG
+  - 条形码：CODE128/EAN13/EAN8/UPC/ITF14/CODE39/CODE93/Codabar，JsBarcode 生成 PNG
+  - 图片转 Base64：data URL + 纯 Base64 双复制，尺寸与体积信息
+  - 图片裁剪：react-easy-crop 自由裁剪 / 比例锁定（1:1/4:3/3:2/16:9/9:16）
+  - 图片压缩：browser-image-compression Web Worker 本地压缩，质量/体积可调，压缩率对比
+  - 图片分割：1-10 行列网格分割，分块预览 + 一键全部下载
+  - SVG 工具：源码编辑 / XML 格式化 / SVGO 优化（多遍），实时预览与体积对比
+
+### 依赖
+
+- 新增：qrcode、jsbarcode、react-easy-crop、browser-image-compression、svgo、@types/qrcode。
+
+### 构建
+
+- `npm run build` 通过（tsc + vite，72 模块）；主包 311.83 kB（gzip 95.59 kB）。
+- 全部新工具按工具维度懒加载（独立 chunk）；SVGO chunk 约 563 kB（gzip 166 kB）为按需加载，不阻塞首屏，`chunkSizeWarningLimit` 调整为 600 并注明原因。
+
 ## v1.1（2026-10-08）— M2 开发工具组
 
 ### 新增

@@ -21,8 +21,8 @@ npm run preview  # 预览构建产物
 
 ## 功能
 
-- 已上线（v1.0）：JSON 解析、进制转换、时间戳转换
-- 规划中：Base64、MD5、SHA、URL、JWT、UUID、Crontab、代码转图片、HTML 预览、颜色拾取、颜色转换、SVG、二维码、条形码、图片系列、Markdown、Mermaid、LaTeX、GeoHash 等（共 25 个工具）
+- 已上线（v1.2，20 个）：JSON 解析、进制转换、时间戳转换、Base64、MD5、SHA、URL、JWT、UUID、Crontab、HTML 预览、颜色拾取、颜色转换、SVG、二维码、条形码、图片转 Base64、图片裁剪、图片压缩、图片分割
+- 规划中（5 个）：代码转图片、Markdown 预览、Mermaid 图表、LaTeX 转图片、GeoHash（共 25 个工具）
 
 ## 项目文档
 
