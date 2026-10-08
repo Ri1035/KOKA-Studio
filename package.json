@@ -1,7 +1,7 @@
 {
   "name": "toolbox",
   "private": true,
-  "version": "1.3",
+  "version": "1.4",
   "type": "module",
   "description": "面向开发者的在线工具集：JSON、进制、时间戳、编码哈希、颜色、图像与文档工具，纯浏览器本地运行。",
   "scripts": {
