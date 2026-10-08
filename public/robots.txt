@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://toolbox-3uy.pages.dev/sitemap.xml

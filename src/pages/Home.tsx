@@ -2,12 +2,13 @@ import { Link } from 'react-router-dom'
 import { Circle, Square, Triangle } from '../components/Geometry'
 import { CATEGORIES, TOOLS, readyCount, toolsByCategory } from '../routes'
 import { APP_VERSION } from '../version'
+import { usePageMeta } from '../hooks/usePageMeta'
 
 function ToolCard({ name, desc, path, status }: (typeof TOOLS)[number]) {
   return (
     <Link
       to={path}
-      className="group relative block border-2 border-black bg-white p-5 transition-colors hover:bg-red-500 hover:text-white"
+      className="group relative block border-2 border-black bg-white p-5 transition-colors hover:bg-red-500 hover:text-white dark:bg-[#161617] dark:hover:bg-red-500"
     >
       <span className="absolute right-4 top-4 h-3 w-3 bg-blue-600 transition-colors group-hover:bg-white" />
       <p className="text-lg font-black">{name}</p>
@@ -20,6 +21,10 @@ function ToolCard({ name, desc, path, status }: (typeof TOOLS)[number]) {
 }
 
 export default function Home() {
+  usePageMeta(
+    '开发者在线工具集',
+    'TOOLBOX 提供 25 款免费在线开发工具：JSON 解析、进制转换、Base64、MD5/SHA、颜色转换、二维码、图片处理、Markdown、Mermaid、LaTeX 等，数据全程本地处理。',
+  )
   return (
     <div>
       {/* Hero */}
@@ -27,16 +32,16 @@ export default function Home() {
         <Circle className="absolute -right-16 -top-16 h-64 w-64 bg-blue-600" />
         <Square className="absolute bottom-8 right-40 h-20 w-20 bg-red-500" />
         <Triangle className="absolute left-1/3 top-10 text-blue-600" />
-        <div className="relative px-8 py-16 md:px-12 md:py-24">
+        <div className="relative px-6 py-12 sm:px-8 sm:py-16 md:px-12 md:py-24">
           <p className="mb-4 inline-block bg-red-500 px-3 py-1 text-sm font-black tracking-widest">
             {TOOLS.length} TOOLS · {CATEGORIES.length} CATEGORIES
           </p>
-          <h1 className="max-w-3xl text-6xl font-black leading-none tracking-tight md:text-8xl">
+          <h1 className="max-w-3xl text-5xl font-black leading-none tracking-tight sm:text-6xl md:text-8xl">
             DEV
             <br />
             TOOLBOX
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-white/70">
+          <p className="mt-6 max-w-xl text-base text-white/70 sm:text-lg">
             面向开发者的在线工具集：JSON、编码、哈希、颜色、图像、文档与更多。纯浏览器本地运行，免费使用。
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -44,7 +49,7 @@ export default function Home() {
               {readyCount} 个已上线
             </span>
             <span className="inline-block bg-blue-600 px-4 py-2 text-sm font-black text-white">
-              {TOOLS.length - readyCount} 个规划中
+              全部免费
             </span>
           </div>
         </div>

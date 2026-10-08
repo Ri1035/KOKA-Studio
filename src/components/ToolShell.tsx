@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { usePageMeta } from '../hooks/usePageMeta'
 
 interface ToolShellProps {
   title: string
@@ -8,6 +9,7 @@ interface ToolShellProps {
 
 /** 工具页统一外壳：标题 + 描述 + 功能区 */
 export default function ToolShell({ title, desc, children }: ToolShellProps) {
+  usePageMeta(title, desc)
   return (
     <div className="mx-auto max-w-4xl">
       <header className="mb-8">

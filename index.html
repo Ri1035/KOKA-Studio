@@ -4,8 +4,41 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="面向开发者的在线工具集：JSON 解析、进制转换、时间戳、编码哈希、颜色、图像与文档工具。纯浏览器本地运行，免费使用。" />
+    <meta name="description" content="TOOLBOX 开发者在线工具集：JSON 解析、进制转换、时间戳、Base64、MD5/SHA、URL、JWT、UUID、颜色转换、二维码、图片处理、Markdown、Mermaid、LaTeX 等 25 款免费工具。数据全部在浏览器本地处理，无需上传，即开即用。" />
+    <meta name="keywords" content="在线工具,开发者工具,JSON格式化,颜色转换,二维码生成,Markdown预览,Mermaid图表,时间戳转换,Base64,MD5" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TOOLBOX 在线工具集" />
+    <meta property="og:title" content="TOOLBOX - 开发者在线工具集" />
+    <meta property="og:description" content="25 款免费在线开发工具：JSON、编码哈希、颜色转换、图像处理、Markdown/Mermaid/LaTeX。纯浏览器本地运行。" />
+    <meta property="og:url" content="https://toolbox-3uy.pages.dev/" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="TOOLBOX - 开发者在线工具集" />
+    <meta name="twitter:description" content="25 款免费在线开发工具，纯浏览器本地运行。" />
     <title>TOOLBOX - 开发者在线工具集</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('toolbox-theme')
+          if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+          }
+        } catch (e) {}
+      })()
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "TOOLBOX 在线工具集",
+        "alternateName": "TOOLBOX",
+        "url": "https://toolbox-3uy.pages.dev/",
+        "description": "面向开发者的免费在线工具集：JSON、编码哈希、颜色转换、图像处理、Markdown/Mermaid/LaTeX 等 25 款工具，纯浏览器本地运行。",
+        "inLanguage": "zh-CN"
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
