@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { CronExpressionParser } from 'cron-parser'
-import cronstrue from 'cronstrue'
+import cronstrue from 'cronstrue/i18n'
 import CopyButton from '../../components/CopyButton'
 
 const PRESETS: [string, string][] = [
