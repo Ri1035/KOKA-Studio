@@ -1,0 +1,75 @@
+import type { ComponentType, ReactNode } from 'react'
+import JsonParser from './tools/json-parser'
+import BaseConverter from './tools/base-converter'
+import TimestampConverter from './tools/timestamp-converter'
+
+/** 工具分类（与侧边栏导航一致） */
+export const CATEGORIES = ['开发工具', '时间工具', '颜色工具', '图像工具', '内容工具', '位置工具'] as const
+export type ToolCategory = (typeof CATEGORIES)[number]
+
+/** 工具注册项：单一数据源，驱动侧边栏、首页网格与路由 */
+export interface ToolDef {
+  id: string
+  name: string
+  path: string
+  category: ToolCategory
+  desc: string
+  /** ready = 已实现；planned = 待实现（显示为建设中） */
+  status: 'ready' | 'planned'
+  component: ComponentType
+}
+
+const Placeholder = ({ name }: { name: string }): ReactNode => (
+  <div className="rounded-lg border-2 border-black bg-white p-10 text-center">
+    <p className="text-2xl font-bold">「{name}」建设中</p>
+    <p className="mt-2 text-gray-500">该工具将在后续版本上线，敬请期待。</p>
+  </div>
+)
+
+const planned = (id: string, name: string, category: ToolCategory, desc: string): ToolDef => ({
+  id,
+  name,
+  path: `/tools/${id}`,
+  category,
+  desc,
+  status: 'planned',
+  component: () => Placeholder({ name }),
+})
+
+export const TOOLS: ToolDef[] = [
+  // —— 开发工具 ——
+  { id: 'json-parser', name: 'JSON 解析', path: '/tools/json-parser', category: '开发工具', desc: 'JSON 格式化、压缩与校验', status: 'ready', component: JsonParser },
+  { id: 'base-converter', name: '进制转换', path: '/tools/base-converter', category: '开发工具', desc: '2/8/10/16 进制互转', status: 'ready', component: BaseConverter },
+  planned('base64', 'Base64 工具', '开发工具', '文本与图片 Base64 编解码'),
+  planned('md5', 'MD5 工具', '开发工具', '文本与文件 MD5 摘要'),
+  planned('sha', 'SHA 哈希', '开发工具', 'SHA-1/256/384/512 哈希'),
+  planned('url', 'URL 工具', '开发工具', 'URL 编码解码与解析'),
+  planned('jwt', 'JWT 工具', '开发工具', 'JWT 解码与校验'),
+  planned('uuid', 'UUID 生成', '开发工具', '批量生成 UUID v4'),
+  planned('crontab', 'Crontab 工具', '开发工具', '解析 cron 表达式与说明'),
+  planned('code-to-image', '代码转图片', '开发工具', '代码高亮并导出为图片'),
+  planned('html-preview', 'HTML 预览', '开发工具', 'HTML 实时渲染预览'),
+  // —— 时间工具 ——
+  { id: 'timestamp', name: '时间戳转换', path: '/tools/timestamp', category: '时间工具', desc: '时间戳与日期互转', status: 'ready', component: TimestampConverter },
+  // —— 颜色工具 ——
+  planned('color-picker', '颜色拾取', '颜色工具', '屏幕取色与色板'),
+  planned('color-converter', '颜色转换', '颜色工具', 'HEX/RGB/HSL/HSV/CMYK/LAB/XYZ 互转'),
+  // —— 图像工具 ——
+  planned('svg', 'SVG 工具', '图像工具', 'SVG 编辑、格式化与优化'),
+  planned('qrcode', '二维码', '图像工具', '生成自定义二维码'),
+  planned('barcode', '条形码', '图像工具', '生成 EAN/UPC/Code128 条形码'),
+  planned('image-base64', '图片转 Base64', '图像工具', '图片转为 Base64 字符串'),
+  planned('image-crop', '图片裁剪', '图像工具', '自由裁剪与比例锁定'),
+  planned('image-compress', '图片压缩', '图像工具', '压缩图片体积并预览对比'),
+  planned('image-split', '图片分割', '图像工具', '按网格分割图片'),
+  // —— 内容工具 ——
+  planned('markdown', 'Markdown 预览', '内容工具', '实时渲染 Markdown'),
+  planned('mermaid', 'Mermaid 图表', '内容工具', '绘制流程图与时序图'),
+  planned('latex', 'LaTeX 转图片', '内容工具', '公式渲染为图片'),
+  // —— 位置工具 ——
+  planned('geohash', 'GeoHash 工具', '位置工具', '经纬度与 GeoHash 互转'),
+]
+
+export const toolByPath = (path: string): ToolDef | undefined => TOOLS.find((t) => t.path === path)
+export const toolsByCategory = (category: ToolCategory): ToolDef[] => TOOLS.filter((t) => t.category === category)
+export const readyCount = TOOLS.filter((t) => t.status === 'ready').length
