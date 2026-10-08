@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
+import { lazy } from 'react'
 import JsonParser from './tools/json-parser'
 import BaseConverter from './tools/base-converter'
 import TimestampConverter from './tools/timestamp-converter'
@@ -8,8 +9,10 @@ import ShaTool from './tools/sha'
 import UrlTool from './tools/url'
 import JwtTool from './tools/jwt'
 import UuidTool from './tools/uuid'
-import CrontabTool from './tools/crontab'
 import HtmlPreviewTool from './tools/html-preview'
+
+/** cronstrue/i18n 体积较大，懒加载拆分 chunk */
+const CrontabTool = lazy(() => import('./tools/crontab'))
 
 /** 工具分类（与侧边栏导航一致） */
 export const CATEGORIES = ['开发工具', '时间工具', '颜色工具', '图像工具', '内容工具', '位置工具'] as const
