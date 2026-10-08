@@ -2,6 +2,14 @@ import type { ComponentType, ReactNode } from 'react'
 import JsonParser from './tools/json-parser'
 import BaseConverter from './tools/base-converter'
 import TimestampConverter from './tools/timestamp-converter'
+import Base64Tool from './tools/base64'
+import Md5Tool from './tools/md5'
+import ShaTool from './tools/sha'
+import UrlTool from './tools/url'
+import JwtTool from './tools/jwt'
+import UuidTool from './tools/uuid'
+import CrontabTool from './tools/crontab'
+import HtmlPreviewTool from './tools/html-preview'
 
 /** 工具分类（与侧边栏导航一致） */
 export const CATEGORIES = ['开发工具', '时间工具', '颜色工具', '图像工具', '内容工具', '位置工具'] as const
@@ -40,15 +48,15 @@ export const TOOLS: ToolDef[] = [
   // —— 开发工具 ——
   { id: 'json-parser', name: 'JSON 解析', path: '/tools/json-parser', category: '开发工具', desc: 'JSON 格式化、压缩与校验', status: 'ready', component: JsonParser },
   { id: 'base-converter', name: '进制转换', path: '/tools/base-converter', category: '开发工具', desc: '2/8/10/16 进制互转', status: 'ready', component: BaseConverter },
-  planned('base64', 'Base64 工具', '开发工具', '文本与图片 Base64 编解码'),
-  planned('md5', 'MD5 工具', '开发工具', '文本与文件 MD5 摘要'),
-  planned('sha', 'SHA 哈希', '开发工具', 'SHA-1/256/384/512 哈希'),
-  planned('url', 'URL 工具', '开发工具', 'URL 编码解码与解析'),
-  planned('jwt', 'JWT 工具', '开发工具', 'JWT 解码与校验'),
-  planned('uuid', 'UUID 生成', '开发工具', '批量生成 UUID v4'),
-  planned('crontab', 'Crontab 工具', '开发工具', '解析 cron 表达式与说明'),
-  planned('code-to-image', '代码转图片', '开发工具', '代码高亮并导出为图片'),
-  planned('html-preview', 'HTML 预览', '开发工具', 'HTML 实时渲染预览'),
+  { id: 'base64', name: 'Base64 工具', path: '/tools/base64', category: '开发工具', desc: '文本与图片 Base64 编解码', status: 'ready', component: Base64Tool },
+  { id: 'md5', name: 'MD5 工具', path: '/tools/md5', category: '开发工具', desc: '文本与文件 MD5 摘要', status: 'ready', component: Md5Tool },
+  { id: 'sha', name: 'SHA 哈希', path: '/tools/sha', category: '开发工具', desc: 'SHA-1/256/384/512 哈希', status: 'ready', component: ShaTool },
+  { id: 'url', name: 'URL 工具', path: '/tools/url', category: '开发工具', desc: 'URL 编码解码与解析', status: 'ready', component: UrlTool },
+  { id: 'jwt', name: 'JWT 工具', path: '/tools/jwt', category: '开发工具', desc: 'JWT 解码与校验', status: 'ready', component: JwtTool },
+  { id: 'uuid', name: 'UUID 生成', path: '/tools/uuid', category: '开发工具', desc: '批量生成 UUID v4', status: 'ready', component: UuidTool },
+  { id: 'crontab', name: 'Crontab 工具', path: '/tools/crontab', category: '开发工具', desc: '解析 cron 表达式与说明', status: 'ready', component: CrontabTool },
+  { id: 'code-to-image', name: '代码转图片', path: '/tools/code-to-image', category: '开发工具', desc: '代码高亮并导出为图片', status: 'planned', component: () => Placeholder({ name: '代码转图片' }) },
+  { id: 'html-preview', name: 'HTML 预览', path: '/tools/html-preview', category: '开发工具', desc: 'HTML 实时渲染预览', status: 'ready', component: HtmlPreviewTool },
   // —— 时间工具 ——
   { id: 'timestamp', name: '时间戳转换', path: '/tools/timestamp', category: '时间工具', desc: '时间戳与日期互转', status: 'ready', component: TimestampConverter },
   // —— 颜色工具 ——
