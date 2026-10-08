@@ -1,5 +1,76 @@
 @import "tailwindcss";
 
+/* 暗色模式采用 class 策略（html.dark），配合 index.html 防闪烁脚本 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 暗色模式：几何大胆风深色底，红蓝主色保留。
+   白底覆盖排除交互元素（a/button/表单），避免破坏 hover 换色交互。 */
+.dark .bg-white:not(a):not(button):not(input):not(textarea):not(select) {
+  background-color: #161617;
+}
+.dark .border-black {
+  border-color: #3f3f46;
+}
+.dark .text-black {
+  color: #f4f4f5;
+}
+.dark .text-gray-400 {
+  color: #71717a;
+}
+.dark .text-gray-500 {
+  color: #a1a1aa;
+}
+.dark .text-gray-600 {
+  color: #d4d4d8;
+}
+.dark .bg-gray-50 {
+  background-color: #27272a;
+}
+.dark .bg-red-50 {
+  background-color: #3b1d1d;
+}
+.dark .bg-blue-50 {
+  background-color: #1e293b;
+}
+.dark .text-red-600 {
+  color: #fca5a5;
+}
+.dark .text-blue-600 {
+  color: #60a5fa;
+}
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #161617;
+  color: #f4f4f5;
+  border-color: #3f3f46;
+}
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #71717a;
+}
+.dark pre {
+  background-color: #0b0b0c !important;
+}
+.dark .md-markdown {
+  color: #e5e5e5;
+}
+.dark .md-markdown blockquote {
+  background: #1f1f21;
+  border-left-color: #3f3f46;
+}
+.dark .md-markdown code {
+  background: #27272a;
+  border-color: #3f3f46;
+}
+.dark .md-markdown th {
+  background: #27272a;
+}
+.dark .md-markdown th,
+.dark .md-markdown td {
+  border-color: #3f3f46;
+}
+
 /* Markdown 渲染样式（.md-markdown 容器内生效） */
 .md-markdown {
   color: #1a1a1a;
