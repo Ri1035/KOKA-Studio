@@ -2,6 +2,26 @@
 
 版本规则：`v1.0` 起步，逢 10 进 1（v1.0 → v1.1 → … → v1.9 → v2.0）。
 
+## v1.3（2026-10-08）— M4 内容 + 位置组
+
+### 新增
+
+- 5 个工具上线（**全部 25/25 工具上线**）：
+  - 代码转图片：shiki（VS Code 同款引擎）语法高亮 + 20 种语言 / 6 种主题，html-to-image 导出 2× 高清 PNG
+  - Markdown 预览：react-markdown + GFM（表格/任务列表/删除线），实时渲染
+  - Mermaid 图表：flowchart / sequence / class / state / gantt / pie 六类预设，渲染 SVG 可下载
+  - LaTeX 转图片：KaTeX 排版引擎，块级/行内公式切换，6 个常用公式预设，导出 PNG
+  - GeoHash 工具：经纬度 ↔ GeoHash 互转（原生算法），精度 1-12 位可调，显示覆盖范围
+
+### 依赖
+
+- 新增：shiki、html-to-image、react-markdown、remark-gfm、mermaid、katex、@types/katex。
+
+### 构建
+
+- `npm run build` 通过（tsc + vite）；主包 312.82 kB（gzip 95.95 kB）。
+- shiki/mermaid 语言包与图类型引擎自动拆分为按需 chunk（最大 elk 布局 1.46 MB gzip 456 kB，仅访问对应图表时加载），`chunkSizeWarningLimit` 调整为 1500 并注明原因。
+
 ## v1.2（2026-10-08）— M3 颜色 + 图像组
 
 ### 新增

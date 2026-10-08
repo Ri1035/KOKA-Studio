@@ -7,7 +7,7 @@
 - [x] **M1 骨架 + 首批工具（v1.0）**：项目脚手架、布局/路由/工具壳、JSON 解析、进制转换、时间戳转换、文档全量、构建通过。
 - [x] **M2 开发工具组（v1.1）**：Base64、MD5、SHA、URL、JWT、UUID、Crontab、HTML 预览。
 - [x] **M3 颜色 + 图像组（v1.2）**：颜色拾取、颜色转换、二维码、条形码、图片转 Base64、图片裁剪、图片压缩、图片分割、SVG 工具。
-- [ ] **M4 内容 + 位置组（v1.3）**：代码转图片、Markdown 预览、Mermaid 图表、LaTeX 转图片、GeoHash。
+- [x] **M4 内容 + 位置组（v1.3）**：代码转图片、Markdown 预览、Mermaid 图表、LaTeX 转图片、GeoHash。
 - [ ] **M5 打磨（v1.4）**：SEO 原创文案逐页落地、暗色模式、移动端适配、站点地图与结构化数据。
 
 ## 已上线工具
@@ -33,7 +33,7 @@
 
 ### 开发工具
 
-- [ ] 代码转图片：shiki 高亮 + 图片导出（v1.3）
+- [x] 代码转图片：shiki 高亮 + 图片导出（v1.3）
 
 ### 时间工具
 
@@ -54,12 +54,12 @@
 - [x] 图片压缩：browser-image-compression，Web Worker 本地压缩（v1.2）
 - [x] 图片分割：网格分割 + 一键下载（v1.2）
 
-### 内容工具
+### 内容工具（v1.3）
 
-- [ ] Markdown 预览（v1.3）
-- [ ] Mermaid 图表（v1.3）
-- [ ] LaTeX 转图片（v1.3）
+- [x] Markdown 预览：react-markdown + GFM（v1.3）
+- [x] Mermaid 图表：六类图预设，SVG 导出（v1.3）
+- [x] LaTeX 转图片：KaTeX 渲染 + PNG 导出（v1.3）
 
-### 位置工具
+### 位置工具（v1.3）
 
-- [ ] GeoHash 工具（v1.3）
+- [x] GeoHash 工具：经纬度互转 + 覆盖范围（v1.3）
