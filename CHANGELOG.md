@@ -19,3 +19,8 @@
 ### 构建
 
 - `npm run build` 通过（tsc + vite，34 模块，产物 dist/）。
+
+### 部署
+
+- GitHub 仓库：Ri1035/toolbox（main 分支，4 次小步提交）。
+- Cloudflare Pages 上线：https://toolbox-3uy.pages.dev（SPA 回退 `_redirects` 已生效，深层路由验证通过）。
