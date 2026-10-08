@@ -6,7 +6,7 @@
 
 ### 新增
 
-- **站点图标**：替换为自定义吊牌风格 SVG（黑白 + 浅灰蓝，竖长构图）。
+- **站点图标**：替换为自定义吊牌风格 SVG（黑白 + 浅灰蓝，竖长构图）；侧边栏与移动端顶栏品牌 Logo 统一换用同一图标（`src/components/Logo.tsx`）。
 - **SEO 逐页落地**：新增 `usePageMeta` Hook，路由切换时动态更新 `title` / `description` / `canonical` / JSON-LD（WebApplication，免费定价标注）；首页与全部工具页文案原创化；index.html 补齐 Open Graph / Twitter / robots 元信息与站点级 WebSite 结构化数据。
 - **站点地图与爬虫**：`public/sitemap.xml`（首页 + 25 个工具页）、`public/robots.txt`（Allow 全部 + Sitemap 指向）。
 - **暗色模式**：侧边栏与移动端顶栏主题切换按钮；Tailwind v4 `@custom-variant dark`（class 策略）+ 全局深色覆盖（卡片、表单、代码块、Markdown 渲染区），偏好持久化到 localStorage 并在首屏防闪烁；Hero 与工具卡片保留红蓝主色与 hover 交互。

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { CATEGORIES, TOOLS, readyCount, toolsByCategory } from '../routes'
 import { APP_VERSION } from '../version'
+import Logo from '../components/Logo'
 
 const THEME_KEY = 'toolbox-theme'
 
@@ -43,19 +44,6 @@ function ThemeToggle({ theme, onToggle }: { theme: 'light' | 'dark'; onToggle: (
       )}
       {theme === 'dark' ? 'LIGHT' : 'DARK'}
     </button>
-  )
-}
-
-function Logo() {
-  return (
-    <NavLink to="/" className="flex items-center gap-3 px-5 py-5">
-      <span className="relative block h-10 w-10">
-        <span className="absolute left-0 top-0 h-10 w-10 bg-blue-600" />
-        <span className="absolute left-2 top-2 h-6 w-6 bg-red-500" />
-        <span className="absolute left-3 top-3 h-2 w-2 bg-white" />
-      </span>
-      <span className="text-2xl font-black tracking-tight">TOOLBOX</span>
-    </NavLink>
   )
 }
 
@@ -128,14 +116,7 @@ export default function AppLayout() {
     <div className="min-h-screen bg-white text-black">
       {/* 移动端顶部栏 */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b-2 border-black bg-white px-4 py-3 md:hidden">
-        <NavLink to="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-2">
-          <span className="relative block h-7 w-7">
-            <span className="absolute left-0 top-0 h-7 w-7 bg-blue-600" />
-            <span className="absolute left-1.5 top-1.5 h-4 w-4 bg-red-500" />
-            <span className="absolute left-2 top-2 h-1.5 w-1.5 bg-white" />
-          </span>
-          <span className="text-lg font-black tracking-tight">TOOLBOX</span>
-        </NavLink>
+        <Logo size="sm" compact onClick={() => setMenuOpen(false)} />
         <div className="flex items-center gap-2">
           <ThemeToggle theme={theme} onToggle={toggle} />
           <button
