@@ -2,6 +2,28 @@
 
 版本规则：`v1.0` 起步，逢 10 进 1（v1.0 → v1.1 → … → v1.9 → v2.0）。
 
+## v1.1（2026-10-08）— M2 开发工具组
+
+### 新增
+
+- 8 个开发工具上线（已上线 11/25）：
+  - Base64 工具：文本编解码（UTF-8 安全）+ 图片转 data URL
+  - MD5 工具：文本与文件摘要（spark-md5）
+  - SHA 哈希：SHA-1/256/384/512，Web Crypto 原生，文本 + 文件
+  - URL 工具：编码 / 解码 / 完整解析（含查询参数拆分）
+  - JWT 工具：三段式解码、时间字段计算（iat/nbf/exp）
+  - UUID 生成：批量生成（1-100 条，大小写切换），crypto.randomUUID
+  - Crontab 工具：表达式解析 + 中文描述（cronstrue）+ 未来 5 次执行时间
+  - HTML 预览：iframe sandbox 实时渲染 + 刷新/恢复示例
+
+### 依赖
+
+- 新增：spark-md5、cron-parser、cronstrue、@types/spark-md5。
+
+### 构建
+
+- `npm run build` 通过（tsc + vite，62 模块，产物 dist/）。
+
 ## v1.0（2026-10-08）— M1 骨架 + 首批工具
 
 ### 新增
