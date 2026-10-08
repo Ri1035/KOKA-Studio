@@ -6,7 +6,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    // svg 工具 chunk（svgo 引擎）约 563KB，属独立懒加载工具 chunk，按需加载不阻塞首屏
-    chunkSizeWarningLimit: 600,
+    // 大 chunk 均为按需懒加载的工具库（SVGO 引擎、mermaid 图类型布局、shiki 语言包），
+    // 只在用户访问对应工具时下载，不阻塞首屏与主包体积
+    chunkSizeWarningLimit: 1500,
   },
 })

@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react'
+import type { ComponentType } from 'react'
 import { lazy } from 'react'
 import JsonParser from './tools/json-parser'
 import BaseConverter from './tools/base-converter'
@@ -25,6 +25,13 @@ const ImageCropTool = lazy(() => import('./tools/image-crop'))
 const ImageCompressTool = lazy(() => import('./tools/image-compress'))
 const ImageSplitTool = lazy(() => import('./tools/image-split'))
 
+/** M4 内容 + 位置工具（shiki/mermaid/katex 体积大，懒加载） */
+const CodeToImageTool = lazy(() => import('./tools/code-to-image'))
+const MarkdownTool = lazy(() => import('./tools/markdown'))
+const MermaidTool = lazy(() => import('./tools/mermaid'))
+const LatexTool = lazy(() => import('./tools/latex'))
+const GeoHashTool = lazy(() => import('./tools/geohash'))
+
 /** 工具分类（与侧边栏导航一致） */
 export const CATEGORIES = ['开发工具', '时间工具', '颜色工具', '图像工具', '内容工具', '位置工具'] as const
 export type ToolCategory = (typeof CATEGORIES)[number]
@@ -41,23 +48,6 @@ export interface ToolDef {
   component: ComponentType
 }
 
-const Placeholder = ({ name }: { name: string }): ReactNode => (
-  <div className="rounded-lg border-2 border-black bg-white p-10 text-center">
-    <p className="text-2xl font-bold">「{name}」建设中</p>
-    <p className="mt-2 text-gray-500">该工具将在后续版本上线，敬请期待。</p>
-  </div>
-)
-
-const planned = (id: string, name: string, category: ToolCategory, desc: string): ToolDef => ({
-  id,
-  name,
-  path: `/tools/${id}`,
-  category,
-  desc,
-  status: 'planned',
-  component: () => Placeholder({ name }),
-})
-
 export const TOOLS: ToolDef[] = [
   // —— 开发工具 ——
   { id: 'json-parser', name: 'JSON 解析', path: '/tools/json-parser', category: '开发工具', desc: 'JSON 格式化、压缩与校验', status: 'ready', component: JsonParser },
@@ -69,8 +59,8 @@ export const TOOLS: ToolDef[] = [
   { id: 'jwt', name: 'JWT 工具', path: '/tools/jwt', category: '开发工具', desc: 'JWT 解码与校验', status: 'ready', component: JwtTool },
   { id: 'uuid', name: 'UUID 生成', path: '/tools/uuid', category: '开发工具', desc: '批量生成 UUID v4', status: 'ready', component: UuidTool },
   { id: 'crontab', name: 'Crontab 工具', path: '/tools/crontab', category: '开发工具', desc: '解析 cron 表达式与说明', status: 'ready', component: CrontabTool },
-  { id: 'code-to-image', name: '代码转图片', path: '/tools/code-to-image', category: '开发工具', desc: '代码高亮并导出为图片', status: 'planned', component: () => Placeholder({ name: '代码转图片' }) },
   { id: 'html-preview', name: 'HTML 预览', path: '/tools/html-preview', category: '开发工具', desc: 'HTML 实时渲染预览', status: 'ready', component: HtmlPreviewTool },
+  { id: 'code-to-image', name: '代码转图片', path: '/tools/code-to-image', category: '开发工具', desc: '代码高亮并导出为图片', status: 'ready', component: CodeToImageTool },
   // —— 时间工具 ——
   { id: 'timestamp', name: '时间戳转换', path: '/tools/timestamp', category: '时间工具', desc: '时间戳与日期互转', status: 'ready', component: TimestampConverter },
   // —— 颜色工具 ——
@@ -85,11 +75,11 @@ export const TOOLS: ToolDef[] = [
   { id: 'image-compress', name: '图片压缩', path: '/tools/image-compress', category: '图像工具', desc: '压缩图片体积并预览对比', status: 'ready', component: ImageCompressTool },
   { id: 'image-split', name: '图片分割', path: '/tools/image-split', category: '图像工具', desc: '按网格分割图片', status: 'ready', component: ImageSplitTool },
   // —— 内容工具 ——
-  planned('markdown', 'Markdown 预览', '内容工具', '实时渲染 Markdown'),
-  planned('mermaid', 'Mermaid 图表', '内容工具', '绘制流程图与时序图'),
-  planned('latex', 'LaTeX 转图片', '内容工具', '公式渲染为图片'),
+  { id: 'markdown', name: 'Markdown 预览', path: '/tools/markdown', category: '内容工具', desc: '实时渲染 Markdown', status: 'ready', component: MarkdownTool },
+  { id: 'mermaid', name: 'Mermaid 图表', path: '/tools/mermaid', category: '内容工具', desc: '绘制流程图与时序图', status: 'ready', component: MermaidTool },
+  { id: 'latex', name: 'LaTeX 转图片', path: '/tools/latex', category: '内容工具', desc: '公式渲染为图片', status: 'ready', component: LatexTool },
   // —— 位置工具 ——
-  planned('geohash', 'GeoHash 工具', '位置工具', '经纬度与 GeoHash 互转'),
+  { id: 'geohash', name: 'GeoHash 工具', path: '/tools/geohash', category: '位置工具', desc: '经纬度与 GeoHash 互转', status: 'ready', component: GeoHashTool },
 ]
 
 export const toolByPath = (path: string): ToolDef | undefined => TOOLS.find((t) => t.path === path)
