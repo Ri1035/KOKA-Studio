@@ -9,7 +9,19 @@ type Value = string | ((n: number) => string)
 const zh: Record<string, Value> = {
   appTitle: '拼图编辑器',
   appTagline: '本地处理 · 图片不上传',
-  appVersion: 'v1.13.0',
+  appVersion: 'v1.14.0',
+
+  // —— 原图比例拼图 ——
+  layoutMode: '布局方式',
+  layoutModeTemplate: '模板布局',
+  layoutModeOriginal: '原图比例拼图',
+  origGridTitle: '行列设置',
+  origRows: '行',
+  origCols: '列',
+  origGridHint: '图片保持原图比例不裁切，不受画框约束；调整行列即改变排布，画布形状随图片比例自动适配',
+  origGridCurrent: '原图比例拼图',
+  origGridOverflow: (n) => `行列容量不足以放下全部图片，还有 ${n} 张未入画布，请增大行数或列数`,
+  ratioByOriginal: '原图比例拼图模式下，每格按图片原始比例完整显示，不涉及画布比例裁切',
 
   tabLayout: '布局',
   tabStyle: '样式',
@@ -89,6 +101,8 @@ const zh: Record<string, Value> = {
   widthCustom: '自定义',
   outputSize: '输出尺寸',
   exportHint: '提高宽度可获得更清晰的成图，文件体积也会随之变大',
+  exportWidthCustomHint: '自定义画布比例下，导出宽度会等比缩放上方画布尺寸，保证比例一致',
+  outputSizeCustomHint: '自定义画布比例下，输出尺寸 = 画布尺寸 ×（导出宽度 ÷ 基准宽度），与画布尺寸联动',
   download: '下载图片',
   downloading: '正在生成…',
   lastExport: '上次导出',
@@ -288,7 +302,19 @@ const zh: Record<string, Value> = {
 const en: Record<string, Value> = {
   appTitle: 'Collage Editor',
   appTagline: 'Runs locally · never uploaded',
-  appVersion: 'v1.13.0',
+  appVersion: 'v1.14.0',
+
+  // —— Original-ratio grid ——
+  layoutMode: 'Layout mode',
+  layoutModeTemplate: 'Templates',
+  layoutModeOriginal: 'Original-ratio grid',
+  origGridTitle: 'Rows & columns',
+  origRows: 'Rows',
+  origCols: 'Cols',
+  origGridHint: 'Photos keep their original ratio uncropped, free of frame constraints; adjust rows/columns to rearrange — the canvas shape adapts automatically',
+  origGridCurrent: 'Original-ratio grid',
+  origGridOverflow: (n) => `${n} photo(s) exceed the grid capacity and are not placed — increase rows or columns`,
+  ratioByOriginal: 'In original-ratio grid mode each cell shows the photo fully at its native ratio — no canvas-ratio cropping applies',
 
   tabLayout: 'Layout',
   tabStyle: 'Style',
@@ -368,6 +394,8 @@ const en: Record<string, Value> = {
   widthCustom: 'Custom',
   outputSize: 'Output size',
   exportHint: 'A larger width means a sharper image and a bigger file',
+  exportWidthCustomHint: 'With a custom canvas ratio, changing export width rescales the canvas size above to keep the ratio in sync',
+  outputSizeCustomHint: 'With a custom canvas ratio, output = canvas size × (export width ÷ base width), linked to the canvas size',
   download: 'Download',
   downloading: 'Rendering…',
   lastExport: 'Last export',

@@ -18,7 +18,9 @@ const PRESET_COLORS = ['#ffffff', '#f5f5f4', '#111827', '#0f172a', '#2563eb', '#
 
 export function StylePanel({ store }: { store: CollageStore }) {
   const { t } = useI18n()
-  const { style, setStyle } = store
+  const { style, setStyle, origGrid } = store
+  // 原图比例拼图模式下，画布形状由图片比例与行列排布自动决定，比例设置禁用
+  const origMode = origGrid.enabled
 
   return (
     <>
@@ -29,15 +31,17 @@ export function StylePanel({ store }: { store: CollageStore }) {
             <button
               key={r.value}
               type="button"
-              className={`ratio-btn${style.ratio === r.value ? ' is-active' : ''}`}
+              className={`ratio-btn${!origMode && style.ratio === r.value ? ' is-active' : ''}`}
+              disabled={origMode}
               onClick={() => setStyle({ ratio: r.value })}
-              aria-pressed={style.ratio === r.value}
+              aria-pressed={!origMode && style.ratio === r.value}
             >
               {r.i18nKey ? t(r.i18nKey) : r.label}
             </button>
           ))}
         </div>
-        {style.ratio === 'custom' && (
+        {origMode && <div className="field-hint" style={{ marginTop: 8 }}>{t('ratioByOriginal')}</div>}
+        {!origMode && style.ratio === 'custom' && (
           <div className="field" style={{ marginTop: 12 }}>
             <div className="field-head">
               <span className="field-label">{t('customSize')}</span>

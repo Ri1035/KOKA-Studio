@@ -157,6 +157,19 @@ export interface CellRect {
 }
 
 /**
+ * 原图比例拼图配置（布局面板的另一种布局方式）。
+ * 与「模板布局」互斥：开启后画布形状由图片原图比例 + 行列排布自动决定。
+ */
+export interface OriginalGridConfig {
+  /** 是否启用原图比例拼图 */
+  enabled: boolean
+  /** 行数（1~16） */
+  rows: number
+  /** 列数（1~16） */
+  cols: number
+}
+
+/**
  * 素材库中的一条素材（Asset）。
  * 与拼图里的 PhotoItem 不同：素材是**持久化**资源，
  * 存储在本机 IndexedDB（未来可切换云端后端），可反复加入拼图。

@@ -194,6 +194,67 @@ export function isCellResized(scale?: CellSizeScale): boolean {
   return !!scale && (Math.abs(scale.w - 1) > 1e-6 || Math.abs(scale.h - 1) > 1e-6)
 }
 
+/** 原图比例拼图的解算结果（设计像素，坐标相对内容区左上角） */
+export interface OriginalGridSolution {
+  /** 格子名 → 像素矩形（g1..gN，行优先，与 photos 顺序一一对应） */
+  cells: Record<string, CellRect>
+  /** 格子名，按行优先顺序 */
+  names: string[]
+  /** 内容区总高度（已含行间距，不含画布外边距） */
+  contentHeight: number
+}
+
+/**
+ * 原图比例拼图求解（justified 行模型）。
+ *
+ * rows × cols 网格，图片按顺序行优先填入：
+ *   - 每一行按内容宽度铺满，行内各图保持原图比例缩放到统一行高；
+ *     行高 = (内容宽 − (k−1)×gap) / Σ(行内图片宽高比)，图片永不裁切。
+ *   - 空行自动塌缩；最后一行不满时同样铺满整行。
+ *   - 画布高度由各行行高累加决定，因此画布形状随图片比例与行列排布自适应。
+ *
+ * @param ratios       图片宽高比（w/h），行优先，与 photos 顺序一致
+ * @param rows         行数（≥1）
+ * @param cols         列数（≥1）
+ * @param contentWidth 内容区宽度（设计像素，已扣除画布外边距）
+ * @param gap          图片间距（设计像素）
+ */
+export function solveOriginalGrid(
+  ratios: number[],
+  rows: number,
+  cols: number,
+  contentWidth: number,
+  gap: number,
+): OriginalGridSolution {
+  const cells: Record<string, CellRect> = {}
+  const names: string[] = []
+  const rCount = Math.max(1, Math.round(rows))
+  const cCount = Math.max(1, Math.round(cols))
+  const width = Math.max(1, contentWidth)
+  if (ratios.length === 0) return { cells, names, contentHeight: 0 }
+
+  let y = 0
+  let usedRows = 0
+  for (let r = 0; r < rCount; r++) {
+    const slice = ratios.slice(r * cCount, (r + 1) * cCount).map((v) => (v > 0 ? v : 1))
+    if (slice.length === 0) break // 空行塌缩
+    const rowRatioSum = slice.reduce((sum, v) => sum + v, 0)
+    const rowWidth = width - gap * (slice.length - 1)
+    const rowH = rowRatioSum > 0 ? Math.max(1, rowWidth / rowRatioSum) : 1
+    let x = 0
+    slice.forEach((ratio, i) => {
+      const name = `g${r * cCount + i + 1}`
+      names.push(name)
+      cells[name] = { x, y, w: Math.max(1, rowH * ratio), h: rowH }
+      x += rowH * ratio + gap
+    })
+    y += rowH + gap
+    usedRows += 1
+  }
+  const contentHeight = usedRows > 0 ? y - gap : 0
+  return { cells, names, contentHeight }
+}
+
 /**
  * 「自动」比例：让每个格子尽量贴近它所放照片的原始比例。
  *

@@ -5,6 +5,25 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)。
 
+## [1.14.0] - 2026-10-10
+
+### Added
+- **原图比例拼图（布局面板）**：布局面板新增「布局方式」切换——「模板布局 / 原图比例拼图」。原图模式下图片保持原图比例完整显示、不裁切、不受画框约束，用户可通过行 / 列步进器（1~16）自由排布：如 5 张可选 1 列 5 行，6 张可选 2 列 3 行或 3 列 2 行；画布形状随图片比例与行列排布自动适配（justified 行模型：每行按内容宽度铺满，行内各图按原图比例缩放到统一行高，空行自动塌缩）。附行列迷你预览图（填充格数 = 已导入图片数）。
+- 新增 `types.OriginalGridConfig`（enabled / rows / cols）与 `geometry.solveOriginalGrid` 纯函数：按原图比例求解行列网格几何，供预览与导出共用。
+- 状态持久化：`origGrid` 写入 localStorage，并通过 URL 参数 `og`（开关）/ `orr`（行）/ `orc`（列）分享。
+
+### Changed
+- **导出尺寸联动闭环**：修复「导出宽度 / 输出尺寸 / 画布比例 / 画布尺寸」数值彼此隔开的问题——
+  - `render.computeExportSize` 回归并成为输出尺寸唯一事实源：自定义比例 → 输出 = 画布尺寸精确值；其它比例 → 输出 = 导出宽度 × 比例。
+  - 导出面板 custom 模式下，「导出宽度」档位改为**等比缩放画布尺寸**（`applyExportWidth`）：点击 2048 档，画布尺寸同步放大到对应值，输出尺寸随之联动，四者不再脱节。
+  - 补充联动提示文案（`exportWidthCustomHint` / `outputSizeCustomHint`，中英）。
+- 原图模式下：样式面板画布比例按钮禁用并给出说明；画布阶段隐藏「放大 / 缩小格子 / 单框调整」三个按钮（与画框无关）；切换布局方式时自动复位单框调整。
+- `lib/export.ts` 渲染改用 `computeExportSize`，保证「预览所见 = 导出所得」。
+- 版本号从 `v1.13.0` 升级到 `v1.14.0`。
+
+### Notes
+- 验证：`npm run typecheck / build / check:layouts` 通过；浏览器实测 5 张（1 列 5 行）/ 6 张（2 列 3 行 / 3 列 2 行）排布与导出尺寸联动。
+
 ## [1.13.0] - 2026-09-30
 
 ### Added

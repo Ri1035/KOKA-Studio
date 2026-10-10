@@ -1,5 +1,5 @@
 import type { AssetOverlay, BorderPattern, CanvasStyle, CellBorder, CellRect, CellSizeScale, GridLayout, PhotoItem, PhotoTransform, TextItem, WatermarkConfig } from '../types'
-import { canvasRatioFromContent, computeContentRatio, isCellResized, parseRatio, resolveCells, solveLayout } from './geometry'
+import { canvasRatioFromContent, computeContentRatio, isCellResized, parseRatio, resolveCells, solveLayout, type OriginalGridSolution } from './geometry'
 
 /**
  * Canvas 2D 渲染引擎
@@ -32,6 +32,12 @@ export interface CollageScene {
   slots: (PhotoItem | null)[]
   transforms: Record<string, PhotoTransform>
   style: CanvasStyle
+  /**
+   * 原图比例拼图（布局面板开启时非空）：
+   * 携带预解算的格子矩形（设计像素、内容区相对坐标）与内容区高度。
+   * 存在时优先于 layout 使用，画布比例也由它推导。
+   */
+  originalGrid?: OriginalGridSolution | null
   /** 叠加在整张画布上的文字图层 */
   texts?: TextItem[]
   /** 单个格子的边框设置 */
@@ -58,6 +64,12 @@ export interface DrawOptions {
 /** 计算画布比例：'auto' 时根据照片原始比例推算 */
 export function computeRatio(scene: CollageScene): number {
   const { style, layout, slots } = scene
+  // 原图比例拼图：画布形状由图片比例与行列排布完全决定，忽略 style.ratio
+  if (scene.originalGrid && scene.originalGrid.names.length > 0) {
+    const margin = effectiveStyle(style).margin
+    const canvasH = scene.originalGrid.contentHeight + margin * 2
+    return BASE_WIDTH / Math.max(1, canvasH)
+  }
   if (style.ratio === 'custom') {
     const w = Math.max(1, style.customWidth || 1600)
     const h = Math.max(1, style.customHeight || 900)
@@ -87,10 +99,31 @@ export function effectiveStyle(style: CanvasStyle): CanvasStyle {
  * 由宽度推算画布尺寸（高度由比例决定）。
  * 注意：「画布比例 = 自定义」时，自定义宽高只用来确定**比例**（宽/高），
  * 导出/预览的实际像素宽度仍由传入的 width 决定——这样「导出宽度」始终生效。
+ * （预览始终走本函数；导出走 computeExportSize。）
  */
 export function computeCanvasSize(scene: CollageScene, width: number): { width: number; height: number } {
   const ratio = computeRatio(scene)
   return { width: Math.round(width), height: Math.max(1, Math.round(width / ratio)) }
+}
+
+/**
+ * 导出尺寸：四值联动（导出宽度 / 输出尺寸 / 画布比例 / 画布尺寸）的唯一事实源。
+ * - 画布比例 = 自定义 → 输出就是画布尺寸的精确值（customWidth × customHeight），
+ *   导出面板改「导出宽度」时会把画布尺寸等比缩放到该宽度（见 ExportPanel），两者永不脱节；
+ * - 其它比例 → 输出宽度 = 导出宽度，高度 = 导出宽度 ÷ 画布比例。
+ */
+export function computeExportSize(
+  scene: CollageScene,
+  options: { width: number },
+): { width: number; height: number } {
+  if (!scene.originalGrid && scene.style.ratio === 'custom') {
+    const clampSize = (v: number, fallback: number) => Math.min(8000, Math.max(100, Math.round(v) || fallback))
+    return {
+      width: clampSize(scene.style.customWidth, 1600),
+      height: clampSize(scene.style.customHeight, 900),
+    }
+  }
+  return computeCanvasSize(scene, options.width)
 }
 
 /** 圆角矩形路径（不依赖 ctx.roundRect，兼容性更好） */
@@ -570,7 +603,22 @@ export function drawCollage(
     w: Math.max(1, width - margin * 2),
     h: Math.max(1, height - margin * 2),
   }
-  const solved = solveLayout(scene.layout, content, gap)
+  // 原图比例拼图：格子矩形已在设计像素下预解算（内容区相对坐标），
+  // 这里按渲染宽度等比缩放并平移到内容区原点；模板布局走 solveLayout。
+  const solved = scene.originalGrid
+    ? (() => {
+        const cells: Record<string, CellRect> = {}
+        for (const [name, c] of Object.entries(scene.originalGrid.cells)) {
+          cells[name] = {
+            x: content.x + c.x * scale,
+            y: content.y + c.y * scale,
+            w: c.w * scale,
+            h: c.h * scale,
+          }
+        }
+        return { cells, names: scene.originalGrid.names }
+      })()
+    : solveLayout(scene.layout, content, gap)
 
   const cells = resolveCells(solved.cells, scene.cellSizes)
   const nameToIndex = new Map<string, number>()

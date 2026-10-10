@@ -9,7 +9,7 @@ import {
   MIN_EXPORT_WIDTH,
 } from '../lib/export'
 import type { ExportFormat } from '../types'
-import { computeCanvasSize } from '../lib/render'
+import { computeExportSize } from '../lib/render'
 import { formatBytes } from '../lib/image'
 
 interface Props {
@@ -21,10 +21,21 @@ interface Props {
 
 export function ExportPanel({ store, busy, lastResult, onExport }: Props) {
   const { t } = useI18n()
-  const { exportOptions, setExportOptions, scene, filledCount } = store
+  const { exportOptions, setExportOptions, setStyle, scene, style, filledCount } = store
 
-  const size = computeCanvasSize(scene, exportOptions.width)
+  // 输出尺寸唯一事实源：自定义比例 → 输出 = 画布尺寸精确值；其它 → 导出宽度 + 比例推导
+  const size = computeExportSize(scene, exportOptions)
   const isPreset = EXPORT_WIDTH_PRESETS.includes(exportOptions.width)
+  // 自定义画布比例下「输出 = 画布尺寸」，导出宽度档位改为等比缩放画布尺寸，保证联动
+  const isCustomRatio = !scene.originalGrid && style.ratio === 'custom'
+
+  const applyExportWidth = (width: number) => {
+    setExportOptions({ width })
+    if (isCustomRatio) {
+      const ratio = (style.customWidth || 1600) / (style.customHeight || 900)
+      setStyle({ customWidth: width, customHeight: Math.max(100, Math.round(width / ratio)) })
+    }
+  }
 
   return (
     <>
@@ -63,7 +74,7 @@ export function ExportPanel({ store, busy, lastResult, onExport }: Props) {
               key={w}
               type="button"
               className={`ratio-btn${exportOptions.width === w ? ' is-active' : ''}`}
-              onClick={() => setExportOptions({ width: w })}
+              onClick={() => applyExportWidth(w)}
             >
               {w}
             </button>
@@ -71,7 +82,7 @@ export function ExportPanel({ store, busy, lastResult, onExport }: Props) {
           <button
             type="button"
             className={`ratio-btn${!isPreset ? ' is-active' : ''}`}
-            onClick={() => setExportOptions({ width: 1440 })}
+            onClick={() => applyExportWidth(1440)}
           >
             {t('widthCustom')}
           </button>
@@ -81,11 +92,11 @@ export function ExportPanel({ store, busy, lastResult, onExport }: Props) {
             value={exportOptions.width}
             min={MIN_EXPORT_WIDTH}
             max={MAX_EXPORT_WIDTH}
-            onChange={(width) => setExportOptions({ width })}
+            onChange={applyExportWidth}
           />
         </div>
         <div className="field-hint" style={{ marginTop: 8 }}>
-          {t('exportHint')}
+          {isCustomRatio ? t('exportWidthCustomHint') : t('exportHint')}
         </div>
       </Field>
 
@@ -93,7 +104,9 @@ export function ExportPanel({ store, busy, lastResult, onExport }: Props) {
         <div className="field-hint">
           {lastResult
             ? `${t('lastExport')}：${formatBytes(lastResult.size)}`
-            : t('exportSizeHint')}
+            : isCustomRatio
+              ? t('outputSizeCustomHint')
+              : t('exportSizeHint')}
         </div>
       </Field>
 

@@ -14,7 +14,7 @@ import {
   Square,
   SlidersHorizontal,
 } from 'lucide-react'
-import type { AssetOverlay, PhotoTransform, TextItem } from '../types'
+import type { AssetOverlay, CellRect, PhotoTransform, TextItem } from '../types'
 import { DEFAULT_TRANSFORM, computeRatio, drawCollage, effectiveStyle } from '../lib/render'
 import { solveLayout } from '../lib/geometry'
 import type { CollageStore } from '../hooks/useCollage'
@@ -93,6 +93,9 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
   const seamless = scene.style.seamless
   // 无缝模式下不允许把图片缩到小于铺满（不留空白）；普通模式可缩小
   const minZoom = seamless ? MIN_ZOOM_SEAMLESS : MIN_ZOOM_LOOSE
+  // 原图比例拼图模式：格子 = 图片原图比例矩形，无网格轨道概念，
+  // 因此工具条隐藏「放大 / 缩小格子 / 单框调整」三个轨道类按钮
+  const isOrigMode = !!scene.originalGrid
 
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -220,6 +223,19 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
     const style = effectiveStyle(scene.style)
     const margin = style.margin * scale
     const gap = style.gap * scale
+    // 原图比例拼图：格子矩形已在设计像素下预解算，这里等比缩放并平移到内容区原点
+    if (scene.originalGrid) {
+      const cells: Record<string, CellRect> = {}
+      for (const [name, c] of Object.entries(scene.originalGrid.cells)) {
+        cells[name] = {
+          x: margin + c.x * scale,
+          y: margin + c.y * scale,
+          w: c.w * scale,
+          h: c.h * scale,
+        }
+      }
+      return { cells, names: scene.originalGrid.names }
+    }
     return solveLayout(
       scene.layout,
       { x: margin, y: margin, w: Math.max(1, preview.w - margin * 2), h: Math.max(1, preview.h - margin * 2) },
@@ -896,46 +912,50 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
                   <button type="button" title={t('resetView')} aria-label={t('resetView')} onClick={() => resetTransform(toolbarPhoto.id)}>
                     <RefreshCw size={14} />
                   </button>
-                  {/* 自适应放大：扩大该格所占列/行的权重，其它框体随之收缩 */}
-                  <button
-                    type="button"
-                    title={t('cellEnlarge')}
-                    aria-label={t('cellEnlarge')}
-                    onClick={() => {
-                      const cellName = solved?.names[toolbarIndex]
-                      if (!cellName) return
-                      store.resizeCell(cellName, 1.15)
-                    }}
-                  >
-                    <Plus size={14} />
-                  </button>
-                  {/* 自适应缩小：缩小该格所占列/行的权重，其它框体随之扩张 */}
-                  <button
-                    type="button"
-                    title={t('cellShrink')}
-                    aria-label={t('cellShrink')}
-                    onClick={() => {
-                      const cellName = solved?.names[toolbarIndex]
-                      if (!cellName) return
-                      store.resizeCell(cellName, 1 / 1.15)
-                    }}
-                  >
-                    <Minus size={14} />
-                  </button>
-                  {/* 单框调整：独立设定该格的宽 / 高权重，其它框体自适应重排 */}
-                  <button
-                    type="button"
-                    className={isFrameTracked ? 'is-active' : ''}
-                    title={t('cellFrame')}
-                    aria-label={t('cellFrame')}
-                    onClick={() => {
-                      setBorderPopupIndex(null)
-                      const idx = framePopupIndex === toolbarIndex ? null : toolbarIndex
-                      setFramePopupIndex(idx)
-                    }}
-                  >
-                    <SlidersHorizontal size={14} />
-                  </button>
+                  {!isOrigMode && (
+                    <>
+                      {/* 自适应放大：扩大该格所占列/行的权重，其它框体随之收缩 */}
+                      <button
+                        type="button"
+                        title={t('cellEnlarge')}
+                        aria-label={t('cellEnlarge')}
+                        onClick={() => {
+                          const cellName = solved?.names[toolbarIndex]
+                          if (!cellName) return
+                          store.resizeCell(cellName, 1.15)
+                        }}
+                      >
+                        <Plus size={14} />
+                      </button>
+                      {/* 自适应缩小：缩小该格所占列/行的权重，其它框体随之扩张 */}
+                      <button
+                        type="button"
+                        title={t('cellShrink')}
+                        aria-label={t('cellShrink')}
+                        onClick={() => {
+                          const cellName = solved?.names[toolbarIndex]
+                          if (!cellName) return
+                          store.resizeCell(cellName, 1 / 1.15)
+                        }}
+                      >
+                        <Minus size={14} />
+                      </button>
+                      {/* 单框调整：独立设定该格的宽 / 高权重，其它框体自适应重排 */}
+                      <button
+                        type="button"
+                        className={isFrameTracked ? 'is-active' : ''}
+                        title={t('cellFrame')}
+                        aria-label={t('cellFrame')}
+                        onClick={() => {
+                          setBorderPopupIndex(null)
+                          const idx = framePopupIndex === toolbarIndex ? null : toolbarIndex
+                          setFramePopupIndex(idx)
+                        }}
+                      >
+                        <SlidersHorizontal size={14} />
+                      </button>
+                    </>
+                  )}
                   {/* 边框 */}
                   <button
                     type="button"
