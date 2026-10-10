@@ -27,7 +27,7 @@ export function ExportPanel({ store, busy, lastResult, onExport }: Props) {
   const size = computeExportSize(scene, exportOptions)
   const isPreset = EXPORT_WIDTH_PRESETS.includes(exportOptions.width)
   // 自定义画布比例下「输出 = 画布尺寸」，导出宽度档位改为等比缩放画布尺寸，保证联动
-  const isCustomRatio = !scene.originalGrid && style.ratio === 'custom'
+  const isCustomRatio = style.ratio === 'custom'
 
   const applyExportWidth = (width: number) => {
     setExportOptions({ width })

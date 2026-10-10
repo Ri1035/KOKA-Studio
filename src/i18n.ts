@@ -9,7 +9,7 @@ type Value = string | ((n: number) => string)
 const zh: Record<string, Value> = {
   appTitle: '拼图编辑器',
   appTagline: '本地处理 · 图片不上传',
-  appVersion: 'v1.14.0',
+  appVersion: 'v1.14.1',
 
   // —— 原图比例拼图 ——
   layoutMode: '布局方式',
@@ -18,10 +18,10 @@ const zh: Record<string, Value> = {
   origGridTitle: '行列设置',
   origRows: '行',
   origCols: '列',
-  origGridHint: '图片保持原图比例不裁切，不受画框约束；调整行列即改变排布，画布形状随图片比例自动适配',
+  origGridHint: '图片保持原图比例不裁切，不受画框约束；调整行列即改变排布；画布比例可在「样式」中自定义',
   origGridCurrent: '原图比例拼图',
   origGridOverflow: (n) => `行列容量不足以放下全部图片，还有 ${n} 张未入画布，请增大行数或列数`,
-  ratioByOriginal: '原图比例拼图模式下，每格按图片原始比例完整显示，不涉及画布比例裁切',
+  ratioByOriginal: '原图比例拼图模式下图片按原始比例完整显示：画布比例「自动」时画布随图片排布；选择固定比例或自定义尺寸时，图片网格整体缩放居中（不裁切），多余区域显示背景色',
 
   tabLayout: '布局',
   tabStyle: '样式',
@@ -302,7 +302,7 @@ const zh: Record<string, Value> = {
 const en: Record<string, Value> = {
   appTitle: 'Collage Editor',
   appTagline: 'Runs locally · never uploaded',
-  appVersion: 'v1.14.0',
+  appVersion: 'v1.14.1',
 
   // —— Original-ratio grid ——
   layoutMode: 'Layout mode',
@@ -311,10 +311,10 @@ const en: Record<string, Value> = {
   origGridTitle: 'Rows & columns',
   origRows: 'Rows',
   origCols: 'Cols',
-  origGridHint: 'Photos keep their original ratio uncropped, free of frame constraints; adjust rows/columns to rearrange — the canvas shape adapts automatically',
+  origGridHint: 'Photos keep their original ratio uncropped, free of frame constraints; adjust rows/columns to rearrange; canvas ratio stays customizable in Style',
   origGridCurrent: 'Original-ratio grid',
   origGridOverflow: (n) => `${n} photo(s) exceed the grid capacity and are not placed — increase rows or columns`,
-  ratioByOriginal: 'In original-ratio grid mode each cell shows the photo fully at its native ratio — no canvas-ratio cropping applies',
+  ratioByOriginal: 'Photos show fully at their native ratio: with "Auto" the canvas follows the arrangement; a fixed or custom ratio fits the whole grid, scaled and centered without cropping (extra space shows the background)',
 
   tabLayout: 'Layout',
   tabStyle: 'Style',

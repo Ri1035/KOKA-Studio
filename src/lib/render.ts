@@ -64,8 +64,16 @@ export interface DrawOptions {
 /** 计算画布比例：'auto' 时根据照片原始比例推算 */
 export function computeRatio(scene: CollageScene): number {
   const { style, layout, slots } = scene
-  // 原图比例拼图：画布形状由图片比例与行列排布完全决定，忽略 style.ratio
+  // 原图比例拼图：图片网格的形状由图片比例与行列排布决定；
+  // 画布比例用户仍可自选 —— 「自动」时画布随内容（无留白），
+  // 固定 / 自定义比例时网格整体缩放居中放入画布（不裁切，见 geometry.fitOriginalGrid）。
   if (scene.originalGrid && scene.originalGrid.names.length > 0) {
+    if (style.ratio === 'custom') {
+      const w = Math.max(1, style.customWidth || 1600)
+      const h = Math.max(1, style.customHeight || 900)
+      return w / h
+    }
+    if (style.ratio !== 'auto') return parseRatio(style.ratio, parseRatio(layout.suggestRatio))
     const margin = effectiveStyle(style).margin
     const canvasH = scene.originalGrid.contentHeight + margin * 2
     return BASE_WIDTH / Math.max(1, canvasH)
@@ -116,7 +124,8 @@ export function computeExportSize(
   scene: CollageScene,
   options: { width: number },
 ): { width: number; height: number } {
-  if (!scene.originalGrid && scene.style.ratio === 'custom') {
+  // 自定义比例（模板布局与原图比例拼图均适用）→ 输出 = 画布尺寸精确值
+  if (scene.style.ratio === 'custom') {
     const clampSize = (v: number, fallback: number) => Math.min(8000, Math.max(100, Math.round(v) || fallback))
     return {
       width: clampSize(scene.style.customWidth, 1600),

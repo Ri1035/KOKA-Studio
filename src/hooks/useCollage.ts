@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AssetOverlay, CanvasStyle, CellBorder, CellSizeScale, ExportOptions, GridLayout, OriginalGridConfig, PhotoItem, PhotoTransform, TextItem, WatermarkConfig } from '../types'
 import { getLayoutsForCount, MAX_COUNT, MIN_COUNT } from '../lib/layouts'
-import { applyTrackScale, solveOriginalGrid } from '../lib/geometry'
+import { applyTrackScale, fitOriginalGrid, parseRatio, solveOriginalGrid } from '../lib/geometry'
 import { BASE_WIDTH, DEFAULT_TRANSFORM, effectiveStyle, type CollageScene } from '../lib/render'
 import { DEFAULT_WATERMARK } from '../lib/watermark'
 import { loadImageFiles, disposePhoto } from '../lib/image'
@@ -426,18 +426,29 @@ export function useCollage() {
   /**
    * 原图比例拼图解算：开启且有图片时非空。
    * 格子矩形在设计像素下预解算（内容区相对坐标），预览与导出共用同一份结果。
+   * 画布比例「自动」时画布随内容；固定 / 自定义比例时网格整体等比缩放居中（不裁切）。
    */
   const origSolution = useMemo(() => {
     if (!origGrid.enabled || photos.length === 0) return null
     const eff = effectiveStyle(style)
     const contentWidth = BASE_WIDTH - eff.margin * 2
-    return solveOriginalGrid(
+    const sol = solveOriginalGrid(
       photos.map((p) => (p.width > 0 && p.height > 0 ? p.width / p.height : 1)),
       origGrid.rows,
       origGrid.cols,
       contentWidth,
       eff.gap,
     )
+    // 画布比例用户可自选：非「自动」时求出目标内容区设计高度，网格适配居中
+    let targetContentH: number | null = null
+    if (style.ratio === 'custom') {
+      const w = Math.max(1, style.customWidth || 1600)
+      const h = Math.max(1, style.customHeight || 900)
+      targetContentH = (BASE_WIDTH * h) / w - eff.margin * 2
+    } else if (style.ratio !== 'auto') {
+      targetContentH = BASE_WIDTH / parseRatio(style.ratio, 1) - eff.margin * 2
+    }
+    return fitOriginalGrid(sol, targetContentH)
   }, [origGrid.enabled, origGrid.rows, origGrid.cols, photos, style])
 
   /** 与格子顺序对齐的槽位（不足为 null） */

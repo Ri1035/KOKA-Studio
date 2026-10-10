@@ -256,6 +256,39 @@ export function solveOriginalGrid(
 }
 
 /**
+ * 原图比例拼图 × 画布比例适配。
+ *
+ * 画布比例为「自动」时原样返回（画布形状随内容，无留白）；
+ * 画布比例固定 / 自定义时，把整张网格**等比缩放后居中**放进目标内容区：
+ *   - 网格比目标区「矮胖」→ 垂直居中，上下留白（背景色 / 透明）；
+ *   - 网格比目标区「瘦高」→ 整体缩小到完全放入，水平居中，左右留白；
+ *   - 只缩小不放大（scale ≤ 1），图片永不裁切、永不拉伸。
+ *
+ * @param solution        solveOriginalGrid 的解算结果
+ * @param targetContentH  目标内容区设计高度；null / 非正数表示「自动」（不变换）
+ */
+export function fitOriginalGrid(solution: OriginalGridSolution, targetContentH: number | null): OriginalGridSolution {
+  if (targetContentH == null || !Number.isFinite(targetContentH) || targetContentH <= 0) return solution
+  if (solution.names.length === 0) return solution
+
+  // 网格当前包围盒（解算基准下宽度恒等于 contentWidth）
+  let gridW = 0
+  for (const c of Object.values(solution.cells)) gridW = Math.max(gridW, c.x + c.w)
+  const gridH = solution.contentHeight
+  if (gridW <= 0 || gridH <= 0) return solution
+
+  const scale = Math.min(1, targetContentH / gridH)
+  const offX = (gridW - gridW * scale) / 2
+  const offY = (targetContentH - gridH * scale) / 2
+
+  const cells: Record<string, CellRect> = {}
+  for (const [name, c] of Object.entries(solution.cells)) {
+    cells[name] = { x: c.x * scale + offX, y: c.y * scale + offY, w: c.w * scale, h: c.h * scale }
+  }
+  return { cells, names: solution.names, contentHeight: targetContentH }
+}
+
+/**
  * 「自动」比例：让每个格子尽量贴近它所放照片的原始比例。
  *
  * 推导：格子 i 的宽高比为 (cw_i · W') / (ch_i · H')，希望它等于照片比例 a_i，

@@ -31,17 +31,16 @@ export function StylePanel({ store }: { store: CollageStore }) {
             <button
               key={r.value}
               type="button"
-              className={`ratio-btn${!origMode && style.ratio === r.value ? ' is-active' : ''}`}
-              disabled={origMode}
+              className={`ratio-btn${style.ratio === r.value ? ' is-active' : ''}`}
               onClick={() => setStyle({ ratio: r.value })}
-              aria-pressed={!origMode && style.ratio === r.value}
+              aria-pressed={style.ratio === r.value}
             >
               {r.i18nKey ? t(r.i18nKey) : r.label}
             </button>
           ))}
         </div>
         {origMode && <div className="field-hint" style={{ marginTop: 8 }}>{t('ratioByOriginal')}</div>}
-        {!origMode && style.ratio === 'custom' && (
+        {style.ratio === 'custom' && (
           <div className="field" style={{ marginTop: 12 }}>
             <div className="field-head">
               <span className="field-label">{t('customSize')}</span>
