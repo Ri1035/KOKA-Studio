@@ -80,8 +80,8 @@
 
 ## 发布步骤
 
-- [ ] commit（feat）→ push → tag `v1.14.0` → push tag
-- [ ] `npm run build` 后 `wrangler pages deploy dist --project-name pingtu`
-- [ ] 线上验证版本号 v1.14.0
-- [ ] HANDOVER 登记发布 commit（docs commit → push）
-- 发布 commit：代码 `________` ｜ 文档 `________`（发布后回填；如上下文丢失，以 git log 为准）
+- [x] commit（feat）→ push → tag `v1.14.0` → push tag
+- [x] `npm run build` 后 `wrangler pages deploy dist --project-name pingtu`
+- [x] 线上验证版本号 v1.14.0（bundle `assets/index-eBez--Q6.js` 含 2 处 v1.14.0）
+- [x] HANDOVER 登记发布 commit（docs commit → push）
+- 发布 commit：代码 `575fee6` ｜ 文档 `（本提交）`
