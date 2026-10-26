@@ -69,4 +69,4 @@
 - [x] `npm run build` 后 `wrangler pages deploy dist --project-name pingtu`（若自动构建失败按 HANDOVER §7 手动补发）
 - [x] 线上验证 bundle hash 与本地一致、版本号 v1.14.2
 - [x] HANDOVER 登记发布 commit（docs commit → push）
-- 发布 commit：代码 `（见 git log）` ｜ 文档 `（本提交）`
+- 发布 commit：代码 `4baaec8` ｜ 线上 bundle `assets/index-BdB85eQR.js`（含 v1.14.2）

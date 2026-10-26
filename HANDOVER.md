@@ -218,7 +218,7 @@ node scripts/smoke-quick.mjs      # 5 大页签快速回归（连 4173）
 | v1.13.0 | 1831c8b | 单框宽高独立调整（框体调整滑条）+ 模板调换（上一个/下一个/随机）+ 切换模板复位单框调整 |
 | v1.14.0 | 575fee6 | 原图比例拼图（布局面板行列排布、原图比例不裁切）+ 导出尺寸联动闭环（computeExportSize 唯一事实源） |
 | v1.14.1 | eac2b21 | 原图模式画布比例恢复自定义（fitOriginalGrid 等比缩放居中，不裁切） |
-| v1.14.2 | （本次提交） | 透明 PNG 黑底修复（浮层改用原始文件解码；缩略图按来源格式保留 alpha） |
+| v1.14.2 | 4baaec8 | 透明 PNG 黑底修复（浮层改用原始文件解码；缩略图按来源格式保留 alpha） |
 
 > v1.14.1 发布备注：Cloudflare Pages 自动构建失败（`error occurred while fetching repository`，构建端问题），
 > 已按 §7 手动方案 `wrangler pages deploy dist` 补发上线并验证 hash `index-DZ2CZYG1.js`。
