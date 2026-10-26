@@ -6,6 +6,21 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = Number(process.argv[2] || 5300);
+
+/* vendor/ 不入库（由 build 从 node_modules 复制）。本地直接跑 serve 时若缺失则自动补一份 */
+{
+  const v = path.join(root, 'vendor');
+  const srcDir = path.join(root, 'node_modules/onnxruntime-web/dist');
+  const need = ['ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'];
+  if (!need.every(f => fs.existsSync(path.join(v, f))) && fs.existsSync(srcDir)) {
+    fs.mkdirSync(v, { recursive: true });
+    for (const f of need) {
+      const s = path.join(srcDir, f);
+      if (fs.existsSync(s)) fs.copyFileSync(s, path.join(v, f));
+    }
+    console.log('[serve] 已自动补齐 vendor/');
+  }
+}
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -31,10 +46,6 @@ http.createServer((req, res) => {
   res.writeHead(200, {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'Cache-Control': 'no-store',
-    // 与线上 _headers 保持一致：开启跨源隔离以启用 WASM 多线程
-    'Cross-Origin-Opener-Policy': 'same-origin',
-    'Cross-Origin-Embedder-Policy': 'credentialless',
-    'Cross-Origin-Resource-Policy': 'cross-origin',
   });
   if (body !== null) res.end(body);
   else fs.createReadStream(file).pipe(res);

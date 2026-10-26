@@ -86,10 +86,11 @@ export async function loadLama(onProgress = () => {}) {
     if (!_ort) {
       // 走 WASM 单线程：线程模式需要 cross-origin isolation，普通静态托管没有
       _ort = await import('./vendor/ort.wasm.min.mjs');
-      /* 多线程需要 cross-origin isolation（COOP/COEP 头）。
-         托管在 Cloudflare Pages 时由 _headers 注入；本地/未隔离环境自动退回单线程。 */
-      const isolated = typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated;
-      _ort.env.wasm.numThreads = isolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+      /* 单线程是已验证路径。
+         多线程需要 cross-origin isolation（COOP/COEP），但开启后模型下载的 CORS 上下文会变，
+         这条**尚未实测**，因此 v0.1 不启用 —— 宁可慢，也不要引入未验证的失败模式。
+         （实测单线程整流程 16.3s，可接受。若要提速，需先验证隔离下的模型下载。）*/
+      _ort.env.wasm.numThreads = 1;
       // 用模块自身的 URL 解析 wasm 目录，避免页面层级不同导致 404
       _ort.env.wasm.wasmPaths = new URL('./vendor/', import.meta.url).href;
       _ort.env.logLevel = 'error';
