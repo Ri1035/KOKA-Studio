@@ -1,0 +1,16 @@
+{
+  "name": "koka-eraser",
+  "version": "0.1",
+  "private": true,
+  "type": "module",
+  "description": "框选消除：艺术字 / 碎块 / 杂物，纯前端多尺度 PatchMatch，无损导出",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs 5300",
+    "deploy": "node scripts/build.mjs && node scripts/deploy.mjs",
+    "test": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "onnxruntime-web": "^1.22.0"
+  }
+}

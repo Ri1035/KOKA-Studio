@@ -1,0 +1,23 @@
+# 机密
+.env
+
+# 依赖与产物
+node_modules/
+dist/
+vendor/
+
+# 本地浏览器 profile（Playwright）
+.pw-profile/
+.pw-perf/
+
+# 本地测量/诊断脚本（_ 前缀不入库）
+_*.mjs
+_*.png
+scripts/_*
+
+# 截图
+shot-*.png
+bench*.png
+ai*.png
+ui.png
+mask.png

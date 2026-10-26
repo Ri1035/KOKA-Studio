@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KOKA-Eraser · 框选消除</title>
+<style>
+  :root{
+    --bg:#15171b; --panel:#1c1f25; --panel2:#23262d; --line:#31353d;
+    --text:#e6e8ec; --dim:#9aa1ad; --accent:#4c8dff; --accent2:#3a6fd0;
+    --danger:#e5484d; --warn:#e3b341;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--text);overflow:hidden;user-select:none;
+    font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  #app{display:flex;flex-direction:column;height:100%}
+  header{display:flex;align-items:center;gap:8px;padding:8px 12px;
+    background:var(--panel);border-bottom:1px solid var(--line);flex:0 0 auto}
+  .brand{font-weight:600;letter-spacing:.3px}
+  .brand em{color:var(--accent);font-style:normal}
+  .ver{font-size:11px;color:var(--dim);margin-right:8px}
+  .spacer{flex:1}
+  button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);
+    border-radius:6px;padding:6px 11px;cursor:pointer;transition:.12s}
+  button:hover:not(:disabled){background:#2b2f37;border-color:#3d434d}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+  button.primary:hover:not(:disabled){background:var(--accent2)}
+  main{flex:1;display:flex;min-height:0}
+  #stage{flex:1;position:relative;overflow:hidden;cursor:crosshair}
+  #view{display:block;width:100%;height:100%}
+  #empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:10px;color:var(--dim);pointer-events:none;padding:24px;text-align:center}
+  #empty h2{font-size:16px;font-weight:500;color:#c3c8d1;margin:0}
+  #empty .hint{font-size:12px;line-height:1.9}
+  kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:11px;font-family:inherit}
+  aside{width:292px;flex:0 0 auto;background:var(--panel);border-left:1px solid var(--line);
+    display:flex;flex-direction:column;overflow-y:auto}
+  .sec{padding:12px;border-bottom:1px solid var(--line)}
+  .sec h3{margin:0 0 9px;font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.6px}
+  .field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0}
+  .field label{color:#c8ccd4;font-size:12px}
+  .field .val{color:var(--dim);font-variant-numeric:tabular-nums;font-size:12px;min-width:40px;text-align:right}
+  input[type=range]{-webkit-appearance:none;width:116px;height:3px;background:#3a3f48;border-radius:2px;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);cursor:pointer}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
+  .seg button{padding:6px 0;font-size:12px;border-radius:5px}
+  .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  #rects{max-height:120px;overflow-y:auto;margin:-2px 0 6px}
+  .rect-item{display:flex;align-items:center;gap:7px;padding:4px 7px;border-radius:5px;
+    font-size:12px;color:#c8ccd4;cursor:pointer;font-variant-numeric:tabular-nums}
+  .rect-item:hover{background:var(--panel2)}
+  .rect-item.on{background:#2a3550;color:#dbe6ff}
+  .rect-item .idx{width:16px;color:var(--dim)}
+  .rect-item .sz{flex:1}
+  .rect-item .x{color:var(--dim);opacity:.55}
+  .rect-item:hover .x{opacity:1}
+  #run{width:100%;padding:9px;font-size:13px}
+  .meta{font-size:11px;color:var(--dim);line-height:1.8}
+  .warn{color:var(--warn);font-size:11px;line-height:1.7;margin-top:6px}
+  .tips{font-size:11px;color:var(--dim);line-height:1.85}
+  .tips b{color:#c8ccd4;font-weight:500}
+  #busy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:#0d0f12cc;backdrop-filter:blur(2px);z-index:4}
+  #busy .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:16px 22px;text-align:center;min-width:230px}
+  #busy .t{font-size:13px;margin-bottom:3px}
+  #busy .s{font-size:11px;color:var(--dim);min-height:16px}
+  #busy .bar{height:3px;background:#2c313a;border-radius:2px;margin-top:10px;overflow:hidden}
+  #busy .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+  #drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:#15171bee;border:2px dashed var(--accent);font-size:15px;color:#dbe6ff;z-index:5}
+  #drop.on{display:flex}
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:#3a3f48;border-radius:5px}
+  ::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="brand">KOKA-<em>Eraser</em></span>
+    <span class="ver">{{VERSION}}</span>
+    <button id="openBtn" class="primary">打开图片</button>
+    <button id="undoBtn" disabled title="Ctrl+Z">撤销</button>
+    <button id="redoBtn" disabled title="Ctrl+Y">重做</button>
+    <button id="compareBtn" disabled title="按住查看原图">对比原图</button>
+    <span class="spacer"></span>
+    <span class="meta" id="info">未载入</span>
+    <button id="saveBtn" disabled>导出 PNG</button>
+    <input type="file" id="file" accept="image/*" hidden>
+  </header>
+
+  <main>
+    <div id="stage">
+      <canvas id="view"></canvas>
+      <div id="empty">
+        <h2>把图片拖进来，或点击「打开图片」</h2>
+        <div class="hint">
+          在图上拖出矩形框住要消除的内容（艺术字 / 碎块 / 杂物）→ 点「开始消除」<br>
+          <kbd>滚轮</kbd> 缩放　<kbd>空格+拖动</kbd> 平移　<kbd>Delete</kbd> 删除选框　<kbd>Ctrl+Z</kbd> 撤销
+        </div>
+      </div>
+      <div id="drop">松开以载入图片</div>
+      <div id="busy"><div class="box">
+        <div class="t">正在消除…</div>
+        <div class="s" id="busyText">准备中</div>
+        <div class="bar"><i></i></div>
+      </div></div>
+    </div>
+
+    <aside>
+      <div class="sec">
+        <h3>选框</h3>
+        <div id="rects"><div class="meta" id="rectEmpty">还没有选框，在图上拖一下</div></div>
+        <div class="field">
+          <label>边缘外扩</label>
+          <input type="range" id="grow" min="0" max="24" step="1" value="6">
+          <span class="val" id="growV">6px</span>
+        </div>
+        <div class="meta">艺术字常带描边和投影，外扩 4&ndash;8px 才吃得干净。</div>
+      </div>
+
+      <div class="sec">
+        <h3>引擎</h3>
+        <div class="seg" id="engine">
+          <button data-e="ai" class="on">AI 精细</button>
+          <button data-e="js">快速本地</button>
+        </div>
+        <div class="meta" id="engineDesc">
+          AI：LaMa 模型，复杂纹理也能补得自然。首次需下载 198MB，之后走缓存。
+        </div>
+      </div>
+
+      <div class="sec">
+        <button id="run" class="primary" disabled>开始消除</button>
+        <div class="warn" id="runHint"></div>
+      </div>
+
+      <div class="sec">
+        <h3>说明</h3>
+        <div class="tips">
+          只改<b>框内像素</b>，框外逐字节保持原样；导出为<b>无损 PNG</b>。<br><br>
+          <b>AI 精细</b>：LaMa（FFC 全局感受野），单次约 20&ndash;30 秒。<br>
+          <b>快速本地</b>：多尺度纹理合成，0.2&ndash;0.6 秒，纯平背景或小碎块够用，<br>
+          复杂纹理上会有涂抹感。<br><br>
+          图片不上传，全部在浏览器本地处理。
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
