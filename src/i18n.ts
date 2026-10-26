@@ -9,7 +9,7 @@ type Value = string | ((n: number) => string)
 const zh: Record<string, Value> = {
   appTitle: '拼图编辑器',
   appTagline: '本地处理 · 图片不上传',
-  appVersion: 'v1.14.1',
+  appVersion: 'v1.14.2',
 
   // —— 原图比例拼图 ——
   layoutMode: '布局方式',
@@ -302,7 +302,7 @@ const zh: Record<string, Value> = {
 const en: Record<string, Value> = {
   appTitle: 'Collage Editor',
   appTagline: 'Runs locally · never uploaded',
-  appVersion: 'v1.14.1',
+  appVersion: 'v1.14.2',
 
   // —— Original-ratio grid ——
   layoutMode: 'Layout mode',

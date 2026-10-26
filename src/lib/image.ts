@@ -36,7 +36,22 @@ function loadImageMeta(url: string): Promise<HTMLImageElement> {
   })
 }
 
-function makeThumbnail(img: HTMLImageElement, max = 320): string {
+/** 可能带 alpha 通道的来源格式 → 缩略图用 PNG 编码保留透明区（JPEG 透明区会变黑） */
+function thumbMime(mimeType: string): 'image/png' | 'image/jpeg' {
+  if (!mimeType) return 'image/png'
+  if (
+    mimeType === 'image/png' ||
+    mimeType === 'image/gif' ||
+    mimeType === 'image/webp' ||
+    mimeType === 'image/avif' ||
+    mimeType === 'image/svg+xml'
+  ) {
+    return 'image/png'
+  }
+  return 'image/jpeg'
+}
+
+function makeThumbnail(img: HTMLImageElement, max = 320, mimeType = ''): string {
   const ratio = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight))
   const w = Math.max(1, Math.round(img.naturalWidth * ratio))
   const h = Math.max(1, Math.round(img.naturalHeight * ratio))
@@ -47,7 +62,7 @@ function makeThumbnail(img: HTMLImageElement, max = 320): string {
   if (!ctx) return ''
   ctx.drawImage(img, 0, 0, w, h)
   try {
-    return canvas.toDataURL('image/jpeg', 0.72)
+    return canvas.toDataURL(thumbMime(mimeType), 0.72)
   } catch {
     return ''
   }
@@ -86,7 +101,7 @@ export async function loadImageFiles(files: File[] | FileList): Promise<LoadResu
         width: img.naturalWidth,
         height: img.naturalHeight,
         url,
-        thumb: makeThumbnail(img),
+        thumb: makeThumbnail(img, 320, file.type),
         size: file.size,
       })
     } catch {

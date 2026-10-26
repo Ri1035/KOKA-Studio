@@ -215,25 +215,31 @@ function Editor() {
   /** 素材库「添加为浮层」：创建浮层素材叠加在画布上 */
   const handleAddAssetAsOverlay = useCallback(
     (file: File, thumb: string, width: number, height: number) => {
+      // 用原始文件解码作为绘制源：JPEG 缩略图无 alpha 通道（透明区会变黑）且上限 400px
+      const url = URL.createObjectURL(file)
       const img = new Image()
-      img.src = thumb
-      const id = `o${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
-      store.addOverlay({
-        id,
-        thumb,
-        width,
-        height,
-        x: 0.5,
-        y: 0.5,
-        scale: 1,
-        rotation: 0,
-        opacity: 1,
-        borderWidth: 0,
-        borderColor: '#ffffff',
-        borderPattern: 'solid',
-        source: img,
-        name: file.name,
-      })
+      img.onload = () => {
+        URL.revokeObjectURL(url)
+        const id = `o${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+        store.addOverlay({
+          id,
+          thumb,
+          width,
+          height,
+          x: 0.5,
+          y: 0.5,
+          scale: 1,
+          rotation: 0,
+          opacity: 1,
+          borderWidth: 0,
+          borderColor: '#ffffff',
+          borderPattern: 'solid',
+          source: img,
+          name: file.name,
+        })
+      }
+      img.onerror = () => URL.revokeObjectURL(url)
+      img.src = url
     },
     [store],
   )

@@ -17,11 +17,16 @@
 | 线上站点 | https://pingtu-ch8.pages.dev |
 | Cloudflare | 项目名 `pingtu`，账号 Koka2996978242@outlook.com，account id `f1b789793774805c136bd7dfc86febd4` |
 | 公开邮箱 | koka2996978242@outlook.com（开发者信息页展示，可对外） |
-| 当前版本 | **v1.14.1**（package.json `"version": "1.14.1"`，tag `v1.14.1`） |
+| 当前版本 | **v1.14.2**（package.json `"version": "1.14.2"`，tag `v1.14.2`） |
 
 GitHub / Cloudflare 的 token **不存在仓库中**，另行存放在仓库之外的本地机密文件
 `/workspace/.secrets/pingtu.env`（权限 `600`，字段 `GITHUB_TOKEN` / `CLOUDFLARE_API_TOKEN`）；
 部署时通过环境变量注入，例如：
+
+> **token 验证备忘（2026-10-26 轮换）**：Cloudflare 现为 `cfat_` 前缀的**账户级 token**，
+> `/user/tokens/verify` 端点对其不适用（会误报 Invalid API Token），应改用 `/accounts` 或
+> Pages 项目端点验证。GitHub API 在共享出口 IP 上偶发 60/h 限流（`x-ratelimit-limit: 60`），
+> 不代表 token 失效；以 `git push --dry-run` 鉴权结果为准。
 
 ```bash
 set -a; . /workspace/.secrets/pingtu.env; set +a
@@ -213,6 +218,7 @@ node scripts/smoke-quick.mjs      # 5 大页签快速回归（连 4173）
 | v1.13.0 | 1831c8b | 单框宽高独立调整（框体调整滑条）+ 模板调换（上一个/下一个/随机）+ 切换模板复位单框调整 |
 | v1.14.0 | 575fee6 | 原图比例拼图（布局面板行列排布、原图比例不裁切）+ 导出尺寸联动闭环（computeExportSize 唯一事实源） |
 | v1.14.1 | eac2b21 | 原图模式画布比例恢复自定义（fitOriginalGrid 等比缩放居中，不裁切） |
+| v1.14.2 | （本次提交） | 透明 PNG 黑底修复（浮层改用原始文件解码；缩略图按来源格式保留 alpha） |
 
 > v1.14.1 发布备注：Cloudflare Pages 自动构建失败（`error occurred while fetching repository`，构建端问题），
 > 已按 §7 手动方案 `wrangler pages deploy dist` 补发上线并验证 hash `index-DZ2CZYG1.js`。

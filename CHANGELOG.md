@@ -5,6 +5,17 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)。
 
+## [1.14.2] - 2026-10-26
+
+### Fixed
+- **透明 PNG 素材「添加为浮层」黑底修复**：浮层的绘制源此前用的是 **JPEG 压缩缩略图**——JPEG 无 alpha 通道，透明区直接变黑，且上限 400px 清晰度也差。现改为从**原始文件解码**（`App.tsx handleAddAssetAsOverlay`），透明区正确透出底下的照片，清晰度恢复原图分辨率；并等待图片解码完成后再入列（顺带消除「图未加载完首帧不显示」的时序问题）。
+- **素材库 / 图片托盘缩略图黑底修复**：缩略图此前一律编码为 JPEG，PNG / GIF / WebP / AVIF / SVG 的透明区全部变黑。现按来源格式选择编码器：可能带 alpha 的来源用 **PNG**，JPEG / BMP 等不透明来源仍用 JPEG（体积优先）。涉及 `hooks/useAssets.ts` 与 `lib/image.ts`。
+- `tsconfig.json` 移除新版 TypeScript 已废弃的 `baseUrl` 选项（`paths` 改相对写法），修复 `npm run typecheck` 无法执行。
+
+### Notes
+- token 轮换：GitHub / Cloudflare token 已更新至仓库外 `/workspace/.secrets/pingtu.env`。注意 Cloudflare 新 token 为 `cfat_` 前缀**账户级 token**，`/user/tokens/verify` 端点不适用（误报 Invalid API Token），用 `/accounts` 或 Pages 项目端点验证；GitHub API 在共享出口 IP 上偶发 60/h 限流，以 `git push --dry-run` 鉴权为准。
+- 浏览器实测（Playwright 7 项断言全部通过，脚本 `/workspace/shots/test_v1142.py`）：素材网格/图片托盘缩略图均为 `data:image/png`（alpha 保留）；「添加为浮层」后画布圆心为红色、透明角像素与底下照片完全一致（`[247,248,249]` vs `[247,248,249]`）；导出 PNG 2048×836，浮层透明区显示照片而非黑底。截图 `/workspace/shots/overlay-transparent-v1142.png`。
+
 ## [1.14.1] - 2026-10-10
 
 ### Fixed
