@@ -1,6 +1,6 @@
 {
   "name": "koka-eraser",
-  "version": "0.1",
+  "version": "0.3",
   "private": true,
   "type": "module",
   "description": "框选消除：艺术字 / 碎块 / 杂物，纯前端多尺度 PatchMatch，无损导出",

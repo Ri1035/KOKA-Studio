@@ -3,12 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KOKA-Eraser · 框选消除</title>
+<title>KOKA-Eraser · 框选消除与浮动素材</title>
+<meta name="theme-color" content="#EFEAF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171327" media="(prefers-color-scheme: dark)">
+<meta name="description" content="浏览器本地完成框选消除艺术字/碎块，并可将透明 PNG 素材作为贴纸叠加；文件不上传任何服务器。">
+<link rel="icon" href="./public/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./public/icon-light-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="./public/icon-light-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./public/apple-touch-icon.png">
+<link rel="mask-icon" href="./public/favicon.svg" color="#18181B">
 <style>
   :root{
     --bg:#15171b; --panel:#1c1f25; --panel2:#23262d; --line:#31353d;
     --text:#e6e8ec; --dim:#9aa1ad; --accent:#4c8dff; --accent2:#3a6fd0;
-    --danger:#e5484d; --warn:#e3b341;
+    --danger:#e5484d; --warn:#e3b341; --ok:#3fb950;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -16,17 +24,25 @@
     font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   #app{display:flex;flex-direction:column;height:100%}
   header{display:flex;align-items:center;gap:8px;padding:8px 12px;
-    background:var(--panel);border-bottom:1px solid var(--line);flex:0 0 auto}
-  .brand{font-weight:600;letter-spacing:.3px}
+    background:var(--panel);border-bottom:1px solid var(--line);flex:0 0 auto;flex-wrap:nowrap}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.3px}
+  .brand img{width:26px;height:26px;border-radius:7px}
   .brand em{color:var(--accent);font-style:normal}
-  .ver{font-size:11px;color:var(--dim);margin-right:8px}
+  .ver{font-size:11px;color:var(--dim);margin-right:6px}
   .spacer{flex:1}
   button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);
-    border-radius:6px;padding:6px 11px;cursor:pointer;transition:.12s}
+    border-radius:6px;padding:6px 11px;cursor:pointer;transition:.12s;white-space:nowrap}
   button:hover:not(:disabled){background:#2b2f37;border-color:#3d434d}
   button:disabled{opacity:.4;cursor:not-allowed}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
   button.primary:hover:not(:disabled){background:var(--accent2)}
+  button.ghost{background:transparent}
+  button.sm{padding:5px 9px;font-size:12px}
+  a.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--dim);text-decoration:none;
+    font-size:12px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;transition:.12s}
+  a.back-link:hover{color:var(--text);border-color:#3d434d;background:var(--panel2)}
+  a.back-link svg{opacity:.75}
+
   main{flex:1;display:flex;min-height:0}
   #stage{flex:1;position:relative;overflow:hidden;cursor:crosshair}
   #view{display:block;width:100%;height:100%}
@@ -35,43 +51,83 @@
   #empty h2{font-size:16px;font-weight:500;color:#c3c8d1;margin:0}
   #empty .hint{font-size:12px;line-height:1.9}
   kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:11px;font-family:inherit}
-  aside{width:292px;flex:0 0 auto;background:var(--panel);border-left:1px solid var(--line);
+
+  aside{width:300px;flex:0 0 auto;background:var(--panel);border-left:1px solid var(--line);
     display:flex;flex-direction:column;overflow-y:auto}
   .sec{padding:12px;border-bottom:1px solid var(--line)}
-  .sec h3{margin:0 0 9px;font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.6px}
+  .sec h3{margin:0 0 9px;font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.6px;
+    display:flex;align-items:center;justify-content:space-between}
+  .sec h3 .n{font-weight:400;color:#6d7480}
   .field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0}
   .field label{color:#c8ccd4;font-size:12px}
   .field .val{color:var(--dim);font-variant-numeric:tabular-nums;font-size:12px;min-width:40px;text-align:right}
-  input[type=range]{-webkit-appearance:none;width:116px;height:3px;background:#3a3f48;border-radius:2px;outline:none}
+  input[type=range]{-webkit-appearance:none;width:112px;height:3px;background:#3a3f48;border-radius:2px;outline:none}
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);cursor:pointer}
-  .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
+  select{font:inherit;background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:5px;padding:4px 7px}
+  .seg{display:grid;grid-auto-flow:column;gap:4px;margin-top:6px}
   .seg button{padding:6px 0;font-size:12px;border-radius:5px}
   .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  #rects{max-height:120px;overflow-y:auto;margin:-2px 0 6px}
-  .rect-item{display:flex;align-items:center;gap:7px;padding:4px 7px;border-radius:5px;
+
+  #rects,#stickers{max-height:104px;overflow-y:auto;margin:-2px 0 6px}
+  .row-item{display:flex;align-items:center;gap:7px;padding:4px 7px;border-radius:5px;
     font-size:12px;color:#c8ccd4;cursor:pointer;font-variant-numeric:tabular-nums}
-  .rect-item:hover{background:var(--panel2)}
-  .rect-item.on{background:#2a3550;color:#dbe6ff}
-  .rect-item .idx{width:16px;color:var(--dim)}
-  .rect-item .sz{flex:1}
-  .rect-item .x{color:var(--dim);opacity:.55}
-  .rect-item:hover .x{opacity:1}
+  .row-item:hover{background:var(--panel2)}
+  .row-item.on{background:#2a3550;color:#dbe6ff}
+  .row-item .idx{width:16px;color:var(--dim)}
+  .row-item .sz{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row-item .x{color:var(--dim);opacity:.55}
+  .row-item:hover .x{opacity:1}
+
   #run{width:100%;padding:9px;font-size:13px}
   .meta{font-size:11px;color:var(--dim);line-height:1.8}
   .warn{color:var(--warn);font-size:11px;line-height:1.7;margin-top:6px}
   .tips{font-size:11px;color:var(--dim);line-height:1.85}
   .tips b{color:#c8ccd4;font-weight:500}
+
+  #assets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .thumb{position:relative;aspect-ratio:1;border-radius:6px;border:1px solid var(--line);
+    background:repeating-conic-gradient(#262a30 0 25%,#1e2127 0 50%) 0 0/12px 12px;
+    cursor:pointer;overflow:hidden;transition:.12s}
+  .thumb:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .thumb img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+  .thumb .del{position:absolute;top:1px;right:1px;width:15px;height:15px;border-radius:4px;
+    background:#000a;color:#fff;font-size:11px;line-height:15px;text-align:center;opacity:0;transition:.12s}
+  .thumb:hover .del{opacity:1}
+  .empty-tip{font-size:11px;color:#6d7480;margin-top:8px;line-height:1.7}
+
   #busy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
     background:#0d0f12cc;backdrop-filter:blur(2px);z-index:4}
   #busy .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;
-    padding:16px 22px;text-align:center;min-width:230px}
+    padding:16px 22px;text-align:center;min-width:250px}
   #busy .t{font-size:13px;margin-bottom:3px}
-  #busy .s{font-size:11px;color:var(--dim);min-height:16px}
+  #busy .s{font-size:11px;color:var(--dim);min-height:16px;word-break:break-all}
   #busy .bar{height:3px;background:#2c313a;border-radius:2px;margin-top:10px;overflow:hidden}
   #busy .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+
   #drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
     background:#15171bee;border:2px dashed var(--accent);font-size:15px;color:#dbe6ff;z-index:5}
   #drop.on{display:flex}
+
+  #modal{position:fixed;inset:0;background:#0b0d10cc;display:none;align-items:center;justify-content:center;z-index:20}
+  #modal.on{display:flex}
+  .sheet{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(560px,calc(100vw - 32px));
+    max-height:calc(100vh - 64px);overflow:auto;box-shadow:0 20px 60px #0009}
+  .sheet h2{margin:0;padding:14px 16px;font-size:14px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .sheet .body{padding:14px 16px}
+  .sheet .foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .kv{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:#c8ccd4}
+  .kv b{font-weight:500;color:var(--text)}
+  .src{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:12px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;margin-top:6px;background:var(--panel2)}
+  .src .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .src .st{font-size:11px;color:var(--dim);flex:none}
+  .src .st.ok{color:var(--ok)} .src .st.bad{color:var(--danger)}
+  .mbar{height:4px;background:#2c313a;border-radius:2px;overflow:hidden;margin-top:10px;display:none}
+  .mbar.on{display:block}
+  .mbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+  .mlog{font-size:11px;color:var(--dim);margin-top:8px;line-height:1.7;min-height:16px;word-break:break-all}
   ::-webkit-scrollbar{width:9px;height:9px}
   ::-webkit-scrollbar-thumb{background:#3a3f48;border-radius:5px}
   ::-webkit-scrollbar-track{background:transparent}
@@ -80,16 +136,28 @@
 <body>
 <div id="app">
   <header>
-    <span class="brand">KOKA-<em>Eraser</em></span>
+    <span class="brand"><img src="./public/icon-light-64.png" alt=""><span>KOKA-<em>Eraser</em></span></span>
     <span class="ver">{{VERSION}}</span>
+    <a class="back-link" href="https://vectorkit.pages.dev" target="_blank" rel="noopener"
+       title="KOKA-VectorKit · 位图转矢量（新窗口打开）">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>
+      </svg>
+      位图转矢量
+    </a>
     <button id="openBtn" class="primary">打开图片</button>
     <button id="undoBtn" disabled title="Ctrl+Z">撤销</button>
     <button id="redoBtn" disabled title="Ctrl+Y">重做</button>
     <button id="compareBtn" disabled title="按住查看原图">对比原图</button>
+    <button id="modelBtn" class="ghost" title="AI 模型：下载 / 缓存 / 另存">AI 模型</button>
     <span class="spacer"></span>
     <span class="meta" id="info">未载入</span>
     <button id="saveBtn" disabled>导出 PNG</button>
     <input type="file" id="file" accept="image/*" hidden>
+    <input type="file" id="assetFiles" accept="image/*" multiple hidden>
+    <input type="file" id="assetDir" webkitdirectory directory multiple hidden>
+    <input type="file" id="modelFile" accept=".onnx,application/octet-stream" hidden>
   </header>
 
   <main>
@@ -98,13 +166,14 @@
       <div id="empty">
         <h2>把图片拖进来，或点击「打开图片」</h2>
         <div class="hint">
-          在图上拖出矩形框住要消除的内容（艺术字 / 碎块 / 杂物）→ 点「开始消除」<br>
-          <kbd>滚轮</kbd> 缩放　<kbd>空格+拖动</kbd> 平移　<kbd>Delete</kbd> 删除选框　<kbd>Ctrl+Z</kbd> 撤销
+          拖出矩形框住要消除的内容（艺术字 / 碎块 / 杂物）→ 点「开始消除」<br>
+          切到「素材贴纸」可把透明 PNG 当贴纸叠在图上<br>
+          <kbd>滚轮</kbd> 缩放　<kbd>空格+拖动</kbd> 平移　<kbd>Delete</kbd> 删除　<kbd>Ctrl+Z</kbd> 撤销
         </div>
       </div>
       <div id="drop">松开以载入图片</div>
       <div id="busy"><div class="box">
-        <div class="t">正在消除…</div>
+        <div class="t">处理中…</div>
         <div class="s" id="busyText">准备中</div>
         <div class="bar"><i></i></div>
       </div></div>
@@ -112,45 +181,80 @@
 
     <aside>
       <div class="sec">
-        <h3>选框</h3>
+        <h3>工具</h3>
+        <div class="seg" id="toolSeg">
+          <button data-t="box" class="on">框选消除</button>
+          <button data-t="sticker">素材贴纸</button>
+        </div>
+        <div class="meta" id="toolDesc">在图上拖出矩形，框住要消除的内容。</div>
+      </div>
+
+      <div class="sec" id="boxPanel">
+        <h3>选框 <span class="n" id="rectCount"></span></h3>
         <div id="rects"><div class="meta" id="rectEmpty">还没有选框，在图上拖一下</div></div>
         <div class="field">
           <label>边缘外扩</label>
           <input type="range" id="grow" min="0" max="24" step="1" value="6">
           <span class="val" id="growV">6px</span>
         </div>
-        <div class="meta">艺术字常带描边和投影，外扩 4&ndash;8px 才吃得干净。</div>
-      </div>
-
-      <div class="sec">
-        <h3>引擎</h3>
-        <div class="seg" id="engine">
-          <button data-e="ai" class="on">AI 精细</button>
-          <button data-e="js">快速本地</button>
+        <div class="field">
+          <label>引擎</label>
+          <select id="engine">
+            <option value="ai">AI 精细（LaMa）</option>
+            <option value="js">快速本地</option>
+          </select>
         </div>
-        <div class="meta" id="engineDesc">
-          AI：LaMa 模型，复杂纹理也能补得自然。首次需下载 198MB，之后走缓存。
-        </div>
-      </div>
-
-      <div class="sec">
-        <button id="run" class="primary" disabled>开始消除</button>
+        <button id="run" class="primary" disabled style="margin-top:8px">开始消除</button>
         <div class="warn" id="runHint"></div>
+      </div>
+
+      <div class="sec" id="stickerPanel" style="display:none">
+        <h3>素材库 <span class="n" id="assetCount"></span></h3>
+        <div style="display:flex;gap:6px">
+          <button id="pickDir" class="sm" style="flex:1">选择文件夹</button>
+          <button id="pickImgs" class="sm" style="flex:1">添加图片</button>
+        </div>
+        <div id="assets"></div>
+        <div class="empty-tip" id="assetTip">支持透明 PNG，也可用其他图片。素材只读本地，刷新后仍在。</div>
+
+        <h3 style="margin-top:14px">贴纸图层 <span class="n" id="stkCount"></span></h3>
+        <div id="stickers"><div class="meta" id="stkEmpty">还没有贴纸，点上面的缩略图添加</div></div>
+        <div class="meta" style="margin-top:8px">选中后：拖拽移动 · 角点缩放 · 顶部手柄旋转（Shift 吸附 15°）</div>
       </div>
 
       <div class="sec">
         <h3>说明</h3>
         <div class="tips">
           只改<b>框内像素</b>，框外逐字节保持原样；导出为<b>无损 PNG</b>。<br><br>
-          <b>AI 精细</b>：LaMa（FFC 全局感受野），单次约 20&ndash;30 秒。<br>
-          <b>快速本地</b>：多尺度纹理合成，0.2&ndash;0.6 秒，纯平背景或小碎块够用，<br>
-          复杂纹理上会有涂抹感。<br><br>
+          <b>AI 精细</b>：LaMa，单次约 16–30 秒，复杂纹理补得自然。<br>
+          <b>快速本地</b>：0.2–0.6 秒，纯平背景或小碎块够用。<br><br>
+          贴纸是独立图层，<b>修复不会把贴纸一起糊掉</b>，导出时再合成。<br><br>
           图片不上传，全部在浏览器本地处理。
         </div>
       </div>
     </aside>
   </main>
 </div>
+
+<div id="modal">
+  <div class="sheet">
+    <h2><span>AI 模型（LaMa · 约 198MB）</span><button id="modalX" class="ghost sm">关闭</button></h2>
+    <div class="body">
+      <div class="kv"><span>缓存状态</span><b id="mStatus">检测中…</b></div>
+      <div class="kv"><span>缓存大小</span><b id="mSize">—</b></div>
+      <div class="kv"><span>当前下载源</span><b id="mSource">—</b></div>
+      <div id="mSources"></div>
+      <div class="mbar" id="mBar"><i></i></div>
+      <div class="mlog" id="mLog">不需要先放图片，可以直接下载。</div>
+    </div>
+    <div class="foot">
+      <button id="mImport" class="ghost">从本地文件导入</button>
+      <button id="mDisk" class="ghost">下载到磁盘</button>
+      <button id="mCache" class="primary">存入浏览器缓存</button>
+    </div>
+  </div>
+</div>
+
 <script type="module" src="app.js"></script>
 </body>
 </html>

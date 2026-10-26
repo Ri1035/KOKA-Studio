@@ -10,7 +10,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 
-const FILES = ['index.html', 'app.js', 'inpaint.js', 'lama.js', 'README.md'];
+const FILES = ['index.html', 'app.js', 'inpaint.js', 'lama.js', 'model.js', 'store.js', 'README.md'];
 let total = 0;
 for (const f of FILES) {
   const src = path.join(root, f);
@@ -19,6 +19,18 @@ for (const f of FILES) {
   fs.writeFileSync(path.join(dist, f), txt);
   total += Buffer.byteLength(txt);
   console.log(`  ${f.padEnd(14)} ${(Buffer.byteLength(txt) / 1024).toFixed(1)} KB`);
+}
+
+/* 静态资源（图标等）：整目录复制 */
+{
+  const pub = path.join(root, 'public');
+  if (fs.existsSync(pub)) {
+    const dst = path.join(dist, 'public');
+    fs.cpSync(pub, dst, { recursive: true });
+    const n = fs.readdirSync(dst).length;
+    for (const f of fs.readdirSync(dst)) total += fs.statSync(path.join(dst, f)).size;
+    console.log(`  public/        ${n} 个文件`);
+  }
 }
 
 /* ONNX Runtime：只带单线程 wasm（11MB，Pages 单文件上限 25MiB 以内） */

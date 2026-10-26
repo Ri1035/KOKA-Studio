@@ -5,19 +5,18 @@
 node_modules/
 dist/
 vendor/
+.cache/
 
 # 本地浏览器 profile（Playwright）
 .pw-profile/
 .pw-perf/
+.pw-shot/
+.pw-*/
 
 # 本地测量/诊断脚本（_ 前缀不入库）
 _*.mjs
 _*.png
 scripts/_*
 
-# 截图
-shot-*.png
-bench*.png
-ai*.png
-ui.png
-mask.png
+# 根目录截图（public/ 下的图标不受影响）
+/*.png

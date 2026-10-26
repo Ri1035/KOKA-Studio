@@ -12,68 +12,24 @@
  *   ④ 198MB 首次下载后用 Cache Storage 缓存，二次使用秒开。
  */
 
-const MODEL_URLS = [
-  'https://hf-mirror.com/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx',
-  'https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx',
-];
-const CACHE_NAME = 'koka-eraser-model-v1';
-const CACHE_KEY = '/__model__/lama_fp32.onnx';
+import { getCachedModel, downloadModelToCache, fmtMB } from './model.js';
+
 const TILE = 512;
 
 let _ort = null;
 let _session = null;
 let _loading = null;
 
-/** 从缓存或网络取模型字节，带进度回调 */
-async function fetchModel(onProgress) {
-  if (typeof caches !== 'undefined') {
-    try {
-      const cache = await caches.open(CACHE_NAME);
-      const hit = await cache.match(CACHE_KEY);
-      if (hit) {
-        onProgress(1, '已命中本地缓存');
-        return new Uint8Array(await hit.arrayBuffer());
-      }
-    } catch (e) { /* 缓存不可用则忽略 */ }
+/** 取模型字节：优先缓存，没有则按多源回退下载 */
+async function ensureBytes(onProgress) {
+  const cached = await getCachedModel();
+  if (cached) {
+    onProgress(0.79, `模型已缓存（${fmtMB(cached.byteLength)}）`);
+    return cached;
   }
-
-  let lastErr = null;
-  for (const url of MODEL_URLS) {
-    try {
-      const res = await fetch(url, { mode: 'cors' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const total = Number(res.headers.get('content-length') || 0);
-      let buf;
-      if (res.body && total) {
-        const reader = res.body.getReader();
-        const chunks = [];
-        let got = 0;
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          chunks.push(value);
-          got += value.length;
-          onProgress(Math.min(0.98, got / total), `下载模型 ${(got / 1048576).toFixed(0)}/${(total / 1048576).toFixed(0)}MB`);
-        }
-        buf = new Uint8Array(got);
-        let off = 0;
-        for (const c of chunks) { buf.set(c, off); off += c.length; }
-      } else {
-        buf = new Uint8Array(await res.arrayBuffer());
-      }
-      if (typeof caches !== 'undefined') {
-        try {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(CACHE_KEY, new Response(buf, { headers: { 'Content-Type': 'application/octet-stream' } }));
-        } catch (e) { /* 配额不足则忽略 */ }
-      }
-      onProgress(1, '模型已就绪');
-      return buf;
-    } catch (e) {
-      lastErr = e;
-    }
-  }
-  throw new Error('模型下载失败：' + (lastErr && lastErr.message || '网络不可用'));
+  const r = await downloadModelToCache({ onProgress: (p, got, tot, src) =>
+    onProgress(0.02 + p * 0.76, `下载模型 ${fmtMB(got)}/${fmtMB(tot)}（${src.label}）`) });
+  return r.bytes;
 }
 
 /** 加载（或复用）推理会话 */
@@ -95,7 +51,7 @@ export async function loadLama(onProgress = () => {}) {
       _ort.env.wasm.wasmPaths = new URL('./vendor/', import.meta.url).href;
       _ort.env.logLevel = 'error';
     }
-    const bytes = await fetchModel((p, label) => onProgress(0.02 + p * 0.78, label));
+    const bytes = await ensureBytes(onProgress);
     onProgress(0.82, '编译模型（首次约 10–30 秒）');
     const session = await _ort.InferenceSession.create(bytes, {
       executionProviders: ['wasm'],
