@@ -70,4 +70,16 @@ describe('patchJpegDpi', () => {
   it('拒绝非 JPEG 输入', () => {
     expect(() => patchJpegDpi(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), 300)).toThrow()
   })
+
+  it('支持高分辨率 DPI 预设 800 与 1440', () => {
+    for (const targetDpi of [800, 1440]) {
+      const base = toBin(makeJpegWithSos())
+      const exifBytes = piexif.dump({ '0th': { [piexif.ImageIFD.XResolution]: [72, 1] } })
+      const withExif = toBytes(piexif.insert(exifBytes, base))
+      const out = patchJpegDpi(withExif, targetDpi)
+      expect(readJpegDpi(out)).toBe(targetDpi)
+      const exifObj = piexif.load(toBin(out))
+      expect(exifObj['0th']?.[piexif.ImageIFD.XResolution]).toEqual([targetDpi, 1])
+    }
+  })
 })

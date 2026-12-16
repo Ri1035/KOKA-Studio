@@ -62,4 +62,11 @@ describe('patchPngDpi', () => {
     expect(() => patchPngDpi(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), 300)).toThrow()
     expect(isPng(makeMinimalPng())).toBe(true)
   })
+
+  it('支持高分辨率 DPI 预设 800 与 1440', () => {
+    for (const targetDpi of [800, 1440]) {
+      const out = patchPngDpi(makeMinimalPng(), targetDpi)
+      expect(readPngDpi(out)).toBeCloseTo(targetDpi, 0)
+    }
+  })
 })

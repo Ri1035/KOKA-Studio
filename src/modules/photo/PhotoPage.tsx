@@ -85,7 +85,7 @@ export default function PhotoPage() {
         <div>
           <h1 className="photo-hero-title">图片工坊</h1>
           <p className="photo-hero-sub">
-            压缩到指定大小 · 格式互转 · 尺寸与 DPI · GIF 压缩 · 裁剪水印滤镜 · 本地智能抠图
+            修改 DPI 与尺寸裁剪 · 压缩到指定大小 · 格式互转 · GIF 压缩 · 水印滤镜 · 本地智能抠图
           </p>
         </div>
       </div>

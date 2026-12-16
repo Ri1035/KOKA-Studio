@@ -7,19 +7,19 @@ interface ModeDef {
 
 const GROUPS: { label: string; modes: ModeDef[] }[] = [
   {
+    label: '尺寸',
+    modes: [
+      { id: 'dpi', label: '修改 DPI' },
+      { id: 'resize', label: '修改尺寸' },
+      { id: 'clip', label: '图片裁剪' },
+    ],
+  },
+  {
     label: '压缩',
     modes: [
       { id: 'compress', label: '图片压缩' },
       { id: 'target-size', label: '指定大小' },
       { id: 'gif', label: 'GIF 压缩' },
-    ],
-  },
-  {
-    label: '尺寸',
-    modes: [
-      { id: 'resize', label: '修改尺寸' },
-      { id: 'dpi', label: '修改 DPI' },
-      { id: 'clip', label: '图片裁剪' },
     ],
   },
   {

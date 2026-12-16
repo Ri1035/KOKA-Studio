@@ -5,6 +5,16 @@ import type {
   WatermarkPosition,
 } from '../core/types'
 
+export const DPI_PRESETS = [800, 1440] as const
+export const DEFAULT_DPI = DPI_PRESETS[0]
+export const MAX_DPI = 65535
+
+/** 规范化用户输入的 DPI（JPEG APP0 为 uint16，上限 65535） */
+export function clampDpi(value: number, fallback = DEFAULT_DPI): number {
+  if (!Number.isFinite(value) || value <= 0) return fallback
+  return Math.min(MAX_DPI, Math.max(1, Math.round(value)))
+}
+
 export interface UiSettings {
   /** 固定质量 1-100 */
   quality: number
@@ -65,7 +75,7 @@ export const defaultSettings: UiSettings = {
   keepRatio: true,
   percent: 50,
   dpiEnabled: false,
-  dpi: 300,
+  dpi: DEFAULT_DPI,
   gifMode: 'lossy',
   gifLossy: 80,
   gifTargetValue: 500,

@@ -1,5 +1,5 @@
 import type { FormatId } from '../../core/types'
-import type { UiSettings } from '../ui-settings'
+import { DPI_PRESETS, MAX_DPI, clampDpi, type UiSettings } from '../ui-settings'
 
 export interface PanelProps {
   settings: UiSettings
@@ -92,6 +92,30 @@ export function SizeInput({
   )
 }
 
+/** 预设 DPI 快捷选项（DPI 面板与附带选项共用） */
+export function DpiPresetChips({
+  dpi,
+  onSelect,
+}: {
+  dpi: number
+  onSelect: (next: number) => void
+}) {
+  return (
+    <div className="preset-row">
+      {DPI_PRESETS.map((d) => (
+        <button
+          key={d}
+          type="button"
+          className={`preset-chip${dpi === d ? ' active' : ''}`}
+          onClick={() => onSelect(d)}
+        >
+          {d}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /** DPI 附带选项（压缩/转换/尺寸模式共用） */
 export function DpiOption({ settings, onChange }: PanelProps) {
   return (
@@ -106,15 +130,16 @@ export function DpiOption({ settings, onChange }: PanelProps) {
       </label>
       {settings.dpiEnabled && (
         <div className="input-row">
+          <DpiPresetChips dpi={settings.dpi} onSelect={(dpi) => onChange({ dpi })} />
           <input
             className="glass-input"
             type="number"
             min={1}
-            max={1200}
+            max={MAX_DPI}
             value={settings.dpi}
-            onChange={(e) => onChange({ dpi: Math.max(1, Number(e.target.value) || 72) })}
+            onChange={(e) => onChange({ dpi: clampDpi(Number(e.target.value)) })}
           />
-          <span className="input-suffix">仅 JPG/PNG 生效</span>
+          <span className="input-suffix">DPI（仅 JPG/PNG 生效）</span>
         </div>
       )}
     </div>

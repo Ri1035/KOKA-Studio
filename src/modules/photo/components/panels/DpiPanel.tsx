@@ -1,6 +1,5 @@
-import type { PanelProps } from './common'
-
-const PRESETS = [72, 96, 150, 300, 600]
+import { MAX_DPI, clampDpi } from '../ui-settings'
+import { DpiPresetChips, type PanelProps } from './common'
 
 /** 修改 DPI（无损字节补丁，不重压缩） */
 export function DpiPanel({ settings, onChange }: PanelProps) {
@@ -8,17 +7,7 @@ export function DpiPanel({ settings, onChange }: PanelProps) {
     <div className="panel">
       <div className="field">
         <span className="field-label">DPI 预设</span>
-        <div className="preset-row">
-          {PRESETS.map((d) => (
-            <button
-              key={d}
-              className={`preset-chip${settings.dpi === d ? ' active' : ''}`}
-              onClick={() => onChange({ dpi: d })}
-            >
-              {d}
-            </button>
-          ))}
-        </div>
+        <DpiPresetChips dpi={settings.dpi} onSelect={(dpi) => onChange({ dpi })} />
       </div>
       <div className="field">
         <span className="field-label">自定义 DPI</span>
@@ -27,9 +16,9 @@ export function DpiPanel({ settings, onChange }: PanelProps) {
             className="glass-input"
             type="number"
             min={1}
-            max={1200}
+            max={MAX_DPI}
             value={settings.dpi}
-            onChange={(e) => onChange({ dpi: Math.max(1, Number(e.target.value) || 72) })}
+            onChange={(e) => onChange({ dpi: clampDpi(Number(e.target.value)) })}
           />
           <span className="input-suffix">DPI</span>
         </div>
