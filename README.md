@@ -6,7 +6,7 @@
 
 **简洁苹果浅色风格的纯本地多媒体与开发者工作台**
 
-[![在线访问](https://photo-toolkit.pages.dev)](https://photo-toolkit.pages.dev) · **当前版本 `v1.4`** · **纯浏览器离线运算 · MIT License**
+**当前版本 `v1.4`** · **纯浏览器离线运算 · MIT License**
 
 [在线工作台](https://photo-toolkit.pages.dev) · [更新日志](CHANGELOG.md) · [问题反馈](https://github.com/Ri1035/photo-toolkit/issues)
 
