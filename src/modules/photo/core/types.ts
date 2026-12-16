@@ -8,11 +8,13 @@ export type ModeId =
   | 'convert' // 格式转换
   | 'resize' // 修改宽高/分辨率
   | 'dpi' // 修改 DPI（无损字节补丁）
+  | 'split' // 九宫格 / 网格切图
   | 'gif' // GIF 压缩
   | 'clip' // 图片裁剪
   | 'watermark' // 图片水印
   | 'filter' // 图片滤镜
   | 'base64' // 图片 ↔ Base64
+  | 'svg' // SVG 编辑与压缩
   | 'remove-bg' // 智能抠图 / 背景替换
 
 export type CompressOptions =

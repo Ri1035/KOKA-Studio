@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { AlertTriangle, Archive, Play, Trash2 } from 'lucide-react'
+import { useWorkbenchTransfer } from '../../shared/workbenchTransfer'
 import { DropZone } from './components/DropZone'
 import { ModeTabs } from './components/ModeTabs'
 import { CompressPanel } from './components/panels/CompressPanel'
@@ -14,6 +15,8 @@ import { WatermarkPanel } from './components/panels/WatermarkPanel'
 import { FilterPanel } from './components/panels/FilterPanel'
 import { RemoveBgPanel } from './components/panels/RemoveBgPanel'
 import { Base64Panel } from './components/panels/Base64Panel'
+import { SplitPanel } from './components/panels/SplitPanel'
+import { SvgPanel } from './components/panels/SvgPanel'
 import { TaskList } from './components/TaskList'
 import { buildSpec, loadUiSettings, saveUiSettings, type UiSettings } from './components/ui-settings'
 import { useTaskStore } from './store/useTaskStore'
@@ -29,13 +32,17 @@ const VALID_MODES: ReadonlySet<ModeId> = new Set([
   'convert',
   'resize',
   'dpi',
+  'split',
   'gif',
   'clip',
   'watermark',
   'filter',
   'base64',
+  'svg',
   'remove-bg',
 ])
+
+const STANDALONE_MODES = new Set<ModeId>(['base64', 'split', 'svg'])
 
 export default function PhotoPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -46,7 +53,14 @@ export default function PhotoPage() {
   const [zipPercent, setZipPercent] = useState<number | null>(null)
 
   const { tasks, running, addFiles, removeTask, clearAll, startAll } = useTaskStore()
-  const firstPreviewUrl = tasks.find((t) => t.previewUrl)?.previewUrl ?? null
+  const consumePhotoFiles = useWorkbenchTransfer((s) => s.consumePhotoFiles)
+  const firstPreviewTask = tasks.find((t) => t.previewUrl) ?? null
+  const firstPreviewUrl = firstPreviewTask?.previewUrl ?? null
+
+  useEffect(() => {
+    const incoming = consumePhotoFiles()
+    if (incoming.length > 0) addFiles(incoming)
+  }, [consumePhotoFiles, addFiles])
 
   const handleModeChange = (next: ModeId) => {
     setSearchParams(next === 'compress' ? {} : { mode: next }, { replace: true })
@@ -91,7 +105,7 @@ export default function PhotoPage() {
         <div>
           <h1 className="photo-hero-title">图片工坊</h1>
           <p className="photo-hero-sub">
-            修改 DPI 与尺寸裁剪 · 压缩到指定大小 · 格式互转 · GIF 压缩 · 水印滤镜 · 本地智能抠图
+            修改 DPI 与尺寸裁剪 · 网格切图 · 压缩到指定大小 · 格式互转与 SVG · GIF 压缩 · 水印滤镜 · 智能抠图
           </p>
         </div>
       </div>
@@ -99,7 +113,7 @@ export default function PhotoPage() {
       <section className="main-card">
         <ModeTabs mode={mode} onChange={handleModeChange} />
 
-        {mode !== 'base64' && (
+        {!STANDALONE_MODES.has(mode) && (
           <DropZone mode={mode} onFiles={handleFiles} onReject={setNotice} />
         )}
         {notice && (
@@ -119,8 +133,12 @@ export default function PhotoPage() {
         {mode === 'filter' && <FilterPanel settings={settings} onChange={patch} />}
         {mode === 'remove-bg' && <RemoveBgPanel settings={settings} onChange={patch} />}
         {mode === 'base64' && <Base64Panel />}
+        {mode === 'split' && (
+          <SplitPanel fallbackSrc={firstPreviewUrl} fallbackName={firstPreviewTask?.name} />
+        )}
+        {mode === 'svg' && <SvgPanel />}
 
-        {mode !== 'base64' && tasks.length > 0 && (
+        {!STANDALONE_MODES.has(mode) && tasks.length > 0 && (
           <div className="batch-bar">
             <div className="batch-stats">
               共 <strong>{tasks.length}</strong> 张 · 原始合计 {formatBytes(totalIn)}
@@ -160,7 +178,7 @@ export default function PhotoPage() {
           </div>
         )}
 
-        {mode !== 'base64' && <TaskList tasks={tasks} onRemove={removeTask} />}
+        {!STANDALONE_MODES.has(mode) && <TaskList tasks={tasks} onRemove={removeTask} />}
       </section>
 
       <footer className="photo-footer">

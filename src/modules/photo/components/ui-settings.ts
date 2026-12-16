@@ -269,7 +269,9 @@ export function buildSpec(mode: ModeId, s: UiSettings): TaskSpec {
         },
       }
     case 'base64':
-      // Base64 模式由独立面板处理（不进入批量管线），此分支仅满足类型穷尽
+    case 'split':
+    case 'svg':
+      // 由独立交互面板处理（不进入批量管线），此分支仅满足类型穷尽
       return {
         mode,
         outputFormat: 'original',

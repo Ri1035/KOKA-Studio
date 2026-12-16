@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LayoutGrid, Library, RotateCcw, Rows3, SlidersHorizontal, Type } from 'lucide-react'
+import { useWorkbenchTransfer } from '../../shared/workbenchTransfer'
 import { useI18n } from './i18n'
 import { useCollage } from './hooks/useCollage'
 import { useAssets } from './hooks/useAssets'
@@ -45,7 +46,13 @@ export default function CollagePage() {
     toastTimer.current = window.setTimeout(() => setToast(null), 3200)
   }, [])
 
-  const { notice: storeNotice, setNotice: setStoreNotice } = store
+  const { addFiles: addCollageFiles, notice: storeNotice, setNotice: setStoreNotice } = store
+  const consumeCollageFiles = useWorkbenchTransfer((s) => s.consumeCollageFiles)
+  useEffect(() => {
+    const incoming = consumeCollageFiles()
+    if (incoming.length > 0) void addCollageFiles(incoming)
+  }, [consumeCollageFiles, addCollageFiles])
+
   useEffect(() => {
     if (!storeNotice) return
     const timer = window.setTimeout(() => setStoreNotice(null), 3200)

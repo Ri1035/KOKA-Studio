@@ -514,15 +514,24 @@
       display: none;
     }
     .ks-header-inner {
-      padding: 0 12px;
-      gap: 8px;
+      padding: 0 10px;
+      gap: 6px;
     }
     .ks-brand-name {
+      display: none;
+    }
+    .ks-segmented {
+      overflow-x: auto;
+      max-width: calc(100vw - 140px);
+      scrollbar-width: none;
+    }
+    .ks-segmented::-webkit-scrollbar {
       display: none;
     }
     .ks-seg-item {
       padding: 0 10px;
       font-size: 12.5px;
+      flex: none;
     }
   }
 }

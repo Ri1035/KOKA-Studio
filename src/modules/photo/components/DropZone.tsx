@@ -16,11 +16,13 @@ const MODE_HINT: Record<ModeId, string> = {
   convert: '支持 JPG / PNG / WebP / AVIF / GIF / BMP / HEIC，单批最多 100 张',
   resize: '支持 JPG / PNG / WebP / AVIF / GIF / BMP / HEIC，单批最多 100 张',
   dpi: '修改 DPI 仅支持 JPG / PNG（无损写入元数据，不重编码）',
+  split: '按网格均匀切图并支持打包 ZIP',
   gif: 'GIF 压缩仅支持 GIF 动图',
   clip: '支持 JPG / PNG / WebP / AVIF / GIF / BMP / HEIC，单批最多 100 张',
   watermark: '支持 JPG / PNG / WebP / AVIF / GIF / BMP / HEIC，单批最多 100 张',
   filter: '支持 JPG / PNG / WebP / AVIF / GIF / BMP / HEIC，单批最多 100 张',
   base64: '支持任意图片格式（单张转换）',
+  svg: '编辑、格式化并压缩优化 SVG 矢量代码',
   'remove-bg': '支持 JPG / PNG / WebP，浏览器本地运行抠图与背景合成',
 }
 

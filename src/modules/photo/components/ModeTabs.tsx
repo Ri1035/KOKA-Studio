@@ -12,6 +12,7 @@ const GROUPS: { label: string; modes: ModeDef[] }[] = [
       { id: 'dpi', label: '修改 DPI' },
       { id: 'resize', label: '修改尺寸' },
       { id: 'clip', label: '图片裁剪' },
+      { id: 'split', label: '网格切图' },
     ],
   },
   {
@@ -27,6 +28,7 @@ const GROUPS: { label: string; modes: ModeDef[] }[] = [
     modes: [
       { id: 'convert', label: '格式转换' },
       { id: 'base64', label: 'Base64' },
+      { id: 'svg', label: 'SVG 工具' },
     ],
   },
   {

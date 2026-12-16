@@ -1,14 +1,32 @@
 import { useState } from 'react'
-import { AlertTriangle, Download, Eye, FileImage, Loader2, X } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { AlertTriangle, Download, Eraser, Eye, FileImage, LayoutGrid, Loader2, X } from 'lucide-react'
+import { useWorkbenchTransfer } from '../../../shared/workbenchTransfer'
 import type { TaskItem as TaskItemType } from '../store/useTaskStore'
 import { formatBytes, formatRatio } from '../utils/format'
 import { saveBlob } from '../utils/download'
 import { PreviewDialog } from './PreviewDialog'
 
 function TaskItem({ task, onRemove }: { task: TaskItemType; onRemove: () => void }) {
+  const navigate = useNavigate()
+  const sendToEraser = useWorkbenchTransfer((s) => s.sendToEraser)
+  const sendToCollage = useWorkbenchTransfer((s) => s.sendToCollage)
   const r = task.result
   const [previewOpen, setPreviewOpen] = useState(false)
   const canPreview = Boolean(r?.url) || Boolean(task.previewUrl)
+
+  const handleHandoff = (dest: 'eraser' | 'collage') => {
+    const file = r
+      ? new File([r.blob], r.outName, { type: r.blob.type || 'image/png' })
+      : task.file
+    if (dest === 'eraser') {
+      sendToEraser(file)
+      navigate('/eraser')
+    } else {
+      sendToCollage(file)
+      navigate('/collage')
+    }
+  }
 
   return (
     <div className="task-item">
@@ -75,6 +93,12 @@ function TaskItem({ task, onRemove }: { task: TaskItemType; onRemove: () => void
       <div className="task-actions">
         {task.status === 'done' && r && (
           <>
+            <button type="button" className="icon-btn" title="发送到框选消除" onClick={() => handleHandoff('eraser')}>
+              <Eraser size={14} />
+            </button>
+            <button type="button" className="icon-btn" title="发送到拼图工坊" onClick={() => handleHandoff('collage')}>
+              <LayoutGrid size={14} />
+            </button>
             <button type="button" className="icon-btn" title="预览" onClick={() => setPreviewOpen(true)}>
               <Eye size={15} />
             </button>

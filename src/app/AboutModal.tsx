@@ -21,13 +21,13 @@ export function AboutModal({ onClose }: Props) {
               <span className="ks-version-pill">{APP_VERSION}</span>
             </div>
             <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--ks-text-secondary)' }}>
-              本地图片处理 · 拼图工作台 · 音视频工具箱
+              图片处理 · 框选消除 · 拼图工坊 · 音视频 · 开发工具
             </p>
           </div>
         </div>
 
         <p style={{ fontSize: 13.5, color: 'var(--ks-text-secondary)', marginBottom: 18, lineHeight: 1.6 }}>
-          所有图片编解码、拼图合成与音视频转换均基于 WebAssembly 与浏览器原生能力在本地完成，文件不会上传至任何服务器。
+          所有图片编解码、框选消除、拼图合成、音视频转换及开发编码工具均基于浏览器本地计算与 WebAssembly 完成，文件绝不上传。
         </p>
 
         <div

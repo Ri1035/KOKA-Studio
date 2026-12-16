@@ -1,14 +1,16 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
-import { Film, Image as ImageIcon, Info, LayoutGrid, ShieldCheck } from 'lucide-react'
+import { Eraser, Film, Image as ImageIcon, Info, LayoutGrid, ShieldCheck, Wrench } from 'lucide-react'
 import { APP_NAME, APP_VERSION } from '../version'
 import { AboutModal } from './AboutModal'
 
-type NavTab = 'photo' | 'collage' | 'video'
+type NavTab = 'photo' | 'eraser' | 'collage' | 'video' | 'tools'
 
 function getActiveTab(pathname: string): NavTab {
+  if (pathname.startsWith('/eraser')) return 'eraser'
   if (pathname.startsWith('/collage')) return 'collage'
   if (pathname.startsWith('/video')) return 'video'
+  if (pathname.startsWith('/tools')) return 'tools'
   return 'photo'
 }
 
@@ -19,8 +21,10 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const navItems: { id: NavTab; to: string; label: string; icon: typeof ImageIcon }[] = [
     { id: 'photo', to: '/', label: '图片工坊', icon: ImageIcon },
+    { id: 'eraser', to: '/eraser', label: '框选消除', icon: Eraser },
     { id: 'collage', to: '/collage', label: '拼图工坊', icon: LayoutGrid },
     { id: 'video', to: '/video', label: '音视频工坊', icon: Film },
+    { id: 'tools', to: '/tools', label: '开发工具', icon: Wrench },
   ]
 
   return (
