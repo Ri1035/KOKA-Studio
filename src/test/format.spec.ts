@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dedupeNames, formatBytes, formatRatio, outputName } from '../utils/format'
+import { dedupeNames, formatBytes, formatRatio, outputName } from '../modules/photo/utils/format'
 
 describe('formatBytes', () => {
   it('各量级格式化', () => {

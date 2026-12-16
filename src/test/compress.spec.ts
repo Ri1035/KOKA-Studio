@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { binarySearchQuality, encodeWithTarget } from '../core/compress'
+import { binarySearchQuality, encodeWithTarget } from '../modules/photo/core/compress'
 
 function mockImage(w = 1000, h = 800): ImageData {
   return { width: w, height: h } as ImageData

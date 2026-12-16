@@ -1,0 +1,165 @@
+import { useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { AlertTriangle, Archive, Play, Trash2 } from 'lucide-react'
+import { DropZone } from './components/DropZone'
+import { ModeTabs } from './components/ModeTabs'
+import { CompressPanel } from './components/panels/CompressPanel'
+import { TargetSizePanel } from './components/panels/TargetSizePanel'
+import { ConvertPanel } from './components/panels/ConvertPanel'
+import { ResizePanel } from './components/panels/ResizePanel'
+import { DpiPanel } from './components/panels/DpiPanel'
+import { GifPanel } from './components/panels/GifPanel'
+import { ClipPanel } from './components/panels/ClipPanel'
+import { WatermarkPanel } from './components/panels/WatermarkPanel'
+import { FilterPanel } from './components/panels/FilterPanel'
+import { RemoveBgPanel } from './components/panels/RemoveBgPanel'
+import { Base64Panel } from './components/panels/Base64Panel'
+import { TaskList } from './components/TaskList'
+import { buildSpec, defaultSettings, type UiSettings } from './components/ui-settings'
+import { useTaskStore } from './store/useTaskStore'
+import { formatBytes, formatRatio } from './utils/format'
+import { saveBlob } from './utils/download'
+import { zipBlobs } from './utils/zip'
+import type { ModeId } from './core/types'
+import './photo.css'
+
+const VALID_MODES: ReadonlySet<ModeId> = new Set([
+  'compress',
+  'target-size',
+  'convert',
+  'resize',
+  'dpi',
+  'gif',
+  'clip',
+  'watermark',
+  'filter',
+  'base64',
+  'remove-bg',
+])
+
+export default function PhotoPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const paramMode = searchParams.get('mode') as ModeId | null
+  const mode: ModeId = paramMode && VALID_MODES.has(paramMode) ? paramMode : 'compress'
+  const [settings, setSettings] = useState<UiSettings>(defaultSettings)
+  const [notice, setNotice] = useState('')
+  const [zipPercent, setZipPercent] = useState<number | null>(null)
+
+  const { tasks, running, addFiles, removeTask, clearAll, startAll } = useTaskStore()
+
+  const handleModeChange = (next: ModeId) => {
+    setSearchParams(next === 'compress' ? {} : { mode: next }, { replace: true })
+  }
+
+  const patch = (p: Partial<UiSettings>) => setSettings((s) => ({ ...s, ...p }))
+
+  const doneTasks = tasks.filter((t) => t.status === 'done' && t.result)
+  const totalIn = tasks.reduce((acc, t) => acc + t.size, 0)
+  const totalOut = doneTasks.reduce((acc, t) => acc + (t.result?.size ?? 0), 0)
+
+  const handleFiles = (files: File[]) => {
+    const added = addFiles(files)
+    if (added < files.length) setNotice('一次最多处理 100 张，超出部分已忽略')
+    else if (added > 0) setNotice('')
+  }
+
+  const handleStart = () => startAll(buildSpec(mode, settings))
+
+  const handleZip = async () => {
+    if (doneTasks.length === 0) return
+    setZipPercent(0)
+    try {
+      const blob = await zipBlobs(
+        doneTasks.map((t) => ({ name: t.result!.outName, blob: t.result!.blob })),
+        (p) => setZipPercent(Math.round(p)),
+      )
+      saveBlob(blob, 'KOKA-Studio-打包.zip')
+    } finally {
+      setZipPercent(null)
+    }
+  }
+
+  return (
+    <div className="photo-scope animate-fade-in">
+      <div className="photo-hero">
+        <div>
+          <h1 className="photo-hero-title">图片工坊</h1>
+          <p className="photo-hero-sub">
+            压缩到指定大小 · 格式互转 · 尺寸与 DPI · GIF 压缩 · 裁剪水印滤镜 · 本地智能抠图
+          </p>
+        </div>
+      </div>
+
+      <section className="main-card">
+        <ModeTabs mode={mode} onChange={handleModeChange} />
+
+        {mode !== 'base64' && (
+          <DropZone mode={mode} onFiles={handleFiles} onReject={setNotice} />
+        )}
+        {notice && (
+          <p className="task-note" style={{ marginTop: -8, marginBottom: 14 }}>
+            <AlertTriangle size={14} /> {notice}
+          </p>
+        )}
+
+        {mode === 'compress' && <CompressPanel settings={settings} onChange={patch} />}
+        {mode === 'target-size' && <TargetSizePanel settings={settings} onChange={patch} />}
+        {mode === 'convert' && <ConvertPanel settings={settings} onChange={patch} />}
+        {mode === 'resize' && <ResizePanel settings={settings} onChange={patch} />}
+        {mode === 'dpi' && <DpiPanel settings={settings} onChange={patch} />}
+        {mode === 'gif' && <GifPanel settings={settings} onChange={patch} />}
+        {mode === 'clip' && <ClipPanel settings={settings} onChange={patch} />}
+        {mode === 'watermark' && <WatermarkPanel settings={settings} onChange={patch} />}
+        {mode === 'filter' && <FilterPanel settings={settings} onChange={patch} />}
+        {mode === 'remove-bg' && <RemoveBgPanel settings={settings} onChange={patch} />}
+        {mode === 'base64' && <Base64Panel />}
+
+        {mode !== 'base64' && tasks.length > 0 && (
+          <div className="batch-bar">
+            <div className="batch-stats">
+              共 <strong>{tasks.length}</strong> 张 · 原始合计 {formatBytes(totalIn)}
+              {doneTasks.length > 0 && (
+                <>
+                  {' '}
+                  → 输出 {formatBytes(totalOut)} <strong>{formatRatio(totalIn, totalOut)}</strong>（已完成{' '}
+                  {doneTasks.length} 张）
+                </>
+              )}
+            </div>
+            {zipPercent !== null && <span className="zip-progress">打包中 {zipPercent}%</span>}
+            <div className="batch-actions">
+              <button type="button" className="glossy-btn" disabled={running} onClick={handleStart}>
+                <Play size={14} />
+                {running ? '处理中…' : '开始处理'}
+              </button>
+              <button
+                type="button"
+                className="glossy-btn secondary"
+                disabled={doneTasks.length === 0 || zipPercent !== null}
+                onClick={handleZip}
+              >
+                <Archive size={14} />
+                打包下载 ZIP
+              </button>
+              <button
+                type="button"
+                className="glossy-btn ghost small"
+                disabled={running}
+                onClick={clearAll}
+              >
+                <Trash2 size={14} />
+                清空
+              </button>
+            </div>
+          </div>
+        )}
+
+        {mode !== 'base64' && <TaskList tasks={tasks} onRemove={removeTask} />}
+      </section>
+
+      <footer className="photo-footer">
+        支持单批 100 张图片并行处理 · WebAssembly 本地运算 · 图片不经过任何服务器
+      </footer>
+    </div>
+  )
+}

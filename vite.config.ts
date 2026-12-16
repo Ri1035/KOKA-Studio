@@ -1,19 +1,24 @@
 /// <reference types="vitest/config" />
-import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as { version: string }
+const ISOLATION_HEADERS = {
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'credentialless',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+}
 
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
-  // 版本号唯一来源：package.json，构建期注入，避免打包整个 JSON
-  define: {
-    __APP_VERSION__: JSON.stringify(pkg.version),
+  plugins: [react(), tailwindcss()],
+  server: {
+    headers: ISOLATION_HEADERS,
+  },
+  preview: {
+    headers: ISOLATION_HEADERS,
   },
   optimizeDeps: {
-    // jSquash / gifsicle / imgly 均为 WASM 包，预打包会导致 WASM URL 解析失败，必须排除
     exclude: [
       '@jsquash/jpeg',
       '@jsquash/png',
@@ -24,10 +29,31 @@ export default defineConfig({
       'gifsicle-wasm-browser',
       '@imgly/background-removal',
       'onnxruntime-web',
+      '@ffmpeg/ffmpeg',
+      '@ffmpeg/util',
     ],
   },
   worker: { format: 'es' },
-  build: { target: 'es2022' },
+  build: {
+    target: 'es2022',
+    chunkSizeWarningLimit: 2000,
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/react-router/')) {
+            return 'react-vendor'
+          }
+          if (id.includes('node_modules/@ffmpeg/')) {
+            return 'ffmpeg-vendor'
+          }
+          if (id.includes('node_modules/lucide-react/')) {
+            return 'lucide-vendor'
+          }
+          return undefined
+        },
+      },
+    },
+  },
   test: {
     environment: 'node',
     include: ['src/test/**/*.spec.ts'],

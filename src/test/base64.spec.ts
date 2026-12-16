@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { base64ToBytes, bytesToBase64, imageToDataUrl } from '../core/base64'
+import { base64ToBytes, bytesToBase64, imageToDataUrl } from '../modules/photo/core/base64'
 
 describe('base64 编解码', () => {
   it('bytes → base64 → bytes 往返一致', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { crc32 } from '../core/crc32'
-import { isPng, patchPngDpi, readPngDpi } from '../core/dpi-png'
+import { crc32 } from '../modules/photo/core/crc32'
+import { isPng, patchPngDpi, readPngDpi } from '../modules/photo/core/dpi-png'
 
 const PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 

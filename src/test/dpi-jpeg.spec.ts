@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import piexif from 'piexifjs'
-import { patchJpegDpi, readJpegDpi } from '../core/dpi-jpeg'
+import { patchJpegDpi, readJpegDpi } from '../modules/photo/core/dpi-jpeg'
 
 /** 最小 JPEG：SOI + JFIF APP0(单位0/密度1) + EOI */
 function makeJpegWithJfif(): Uint8Array {

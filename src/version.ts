@@ -1,0 +1,6 @@
+export const APP_NAME = 'KOKA Studio'
+export const APP_VERSION = 'v1.0'
+export const APP_AUTHOR = 'KOKA'
+export const APP_EMAIL = 'koka2996978242@outlook.com'
+export const APP_REPO = 'https://github.com/Ri1035/photo-toolkit'
+export const APP_PROFILE = 'https://github.com/Ri1035'

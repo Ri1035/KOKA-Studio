@@ -1,0 +1,564 @@
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --color-brand-50: #ebf5ff;
+  --color-brand-100: #d6ebff;
+  --color-brand-200: #add6ff;
+  --color-brand-300: #66b3ff;
+  --color-brand-400: #2997ff;
+  --color-brand-500: #0071e3;
+  --color-brand-600: #0066cc;
+  --color-brand-700: #0051a8;
+  --color-brand-800: #003d80;
+  --color-brand-900: #002957;
+}
+
+:root {
+  --ks-bg: #f5f5f7;
+  --ks-bg-elevated: #ffffff;
+  --ks-bg-subtle: #f2f2f7;
+  --ks-bg-muted: #e8e8ed;
+  --ks-glass: rgba(255, 255, 255, 0.8);
+  --ks-border: rgba(0, 0, 0, 0.08);
+  --ks-border-strong: rgba(0, 0, 0, 0.14);
+  --ks-text: #1d1d1f;
+  --ks-text-secondary: #6e6e73;
+  --ks-text-tertiary: #86868b;
+  --ks-accent: #0071e3;
+  --ks-accent-hover: #0077ed;
+  --ks-accent-soft: #ebf5ff;
+  --ks-accent-ring: rgba(0, 113, 227, 0.24);
+  --ks-success: #1e8e3e;
+  --ks-success-soft: #eaf7ee;
+  --ks-warning: #b25e09;
+  --ks-warning-soft: #fff6e5;
+  --ks-danger: #d70015;
+  --ks-danger-soft: #ffecee;
+  --ks-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --ks-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.05);
+  --ks-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.08);
+  --ks-shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.14);
+  --ks-radius-sm: 8px;
+  --ks-radius-md: 12px;
+  --ks-radius-lg: 18px;
+  --ks-radius-xl: 22px;
+  --ks-radius-pill: 999px;
+  --ks-topbar-h: 56px;
+  --ks-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    margin: 0;
+  }
+
+  body {
+    font-family: var(--ks-font);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ks-text);
+    background: var(--ks-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+@layer components {
+  /* ── 顶栏外壳 ── */
+  .ks-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ks-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--ks-topbar-h);
+    background: var(--ks-glass);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--ks-border);
+  }
+
+  .ks-header-inner {
+    max-width: 1280px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .ks-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .ks-brand-logo {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.08));
+  }
+
+  .ks-brand-name {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ks-text);
+  }
+
+  .ks-version-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--ks-radius-pill);
+    background: var(--ks-bg-muted);
+    color: var(--ks-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── 苹果分段导航 ── */
+  .ks-segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--ks-radius-pill);
+    background: var(--ks-bg-muted);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+  }
+
+  .ks-seg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: var(--ks-radius-pill);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ks-text-secondary);
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    white-space: nowrap;
+  }
+
+  .ks-seg-item:hover {
+    color: var(--ks-text);
+  }
+
+  .ks-seg-item.is-active {
+    background: var(--ks-bg-elevated);
+    color: var(--ks-text);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.09), 0 1px 1px rgba(0, 0, 0, 0.04);
+  }
+
+  .ks-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .ks-privacy-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: var(--ks-radius-pill);
+    background: var(--ks-success-soft);
+    color: var(--ks-success);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .ks-icon-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: var(--ks-radius-pill);
+    background: var(--ks-bg-elevated);
+    border: 1px solid var(--ks-border);
+    color: var(--ks-text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .ks-icon-pill:hover {
+    color: var(--ks-text);
+    border-color: var(--ks-border-strong);
+    background: #fafafa;
+  }
+
+  /* ── 通用苹果风卡片 / 按钮 / 表单 ── */
+  .apple-card {
+    background: var(--ks-bg-elevated);
+    border: 1px solid var(--ks-border);
+    border-radius: var(--ks-radius-lg);
+    box-shadow: var(--ks-shadow-sm);
+  }
+
+  .apple-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: var(--ks-radius-pill);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+  }
+
+  .apple-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .apple-btn:disabled {
+    opacity: 0.45;
+  }
+
+  .apple-btn-primary {
+    background: var(--ks-accent);
+    color: #ffffff;
+  }
+
+  .apple-btn-primary:hover:not(:disabled) {
+    background: var(--ks-accent-hover);
+  }
+
+  .apple-btn-secondary {
+    background: var(--ks-bg-subtle);
+    color: var(--ks-text);
+    border: 1px solid var(--ks-border);
+  }
+
+  .apple-btn-secondary:hover:not(:disabled) {
+    background: var(--ks-bg-muted);
+  }
+
+  .apple-btn-ghost {
+    background: transparent;
+    color: var(--ks-text-secondary);
+  }
+
+  .apple-btn-ghost:hover:not(:disabled) {
+    background: var(--ks-bg-subtle);
+    color: var(--ks-text);
+  }
+
+  .apple-btn-sm {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+
+  .apple-input,
+  .apple-select {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--ks-radius-sm);
+    border: 1px solid var(--ks-border-strong);
+    background: var(--ks-bg-elevated);
+    color: var(--ks-text);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .apple-input:focus,
+  .apple-select:focus {
+    border-color: var(--ks-accent);
+    box-shadow: 0 0 0 3px var(--ks-accent-ring);
+  }
+
+  .apple-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ks-text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .apple-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: var(--ks-radius-pill);
+    background: var(--ks-bg-subtle);
+    border: 1px solid transparent;
+    color: var(--ks-text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+
+  .apple-chip:hover {
+    background: var(--ks-bg-muted);
+    color: var(--ks-text);
+  }
+
+  .apple-chip.is-active {
+    background: var(--ks-accent-soft);
+    border-color: rgba(0, 113, 227, 0.25);
+    color: var(--ks-accent);
+    font-weight: 600;
+  }
+
+  /* ── 关于弹窗 ── */
+  .ks-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(0, 0, 0, 0.34);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .ks-modal {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 26px;
+    border-radius: var(--ks-radius-xl);
+    background: var(--ks-bg-elevated);
+    border: 1px solid var(--ks-border);
+    box-shadow: var(--ks-shadow-lg);
+  }
+
+  .ks-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ks-bg-subtle);
+    color: var(--ks-text-secondary);
+  }
+
+  .ks-modal-close:hover {
+    background: var(--ks-bg-muted);
+    color: var(--ks-text);
+  }
+
+  /* ── 音视频工具兼容 Tailwind 语义类映射为苹果风 ── */
+  .card {
+    background: var(--ks-bg-elevated);
+    border: 1px solid var(--ks-border);
+    border-radius: var(--ks-radius-lg);
+    box-shadow: var(--ks-shadow-sm);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: var(--ks-radius-pill);
+    background: var(--ks-accent);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--ks-accent-hover);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: var(--ks-radius-pill);
+    background: var(--ks-bg-subtle);
+    color: var(--ks-text);
+    border: 1px solid var(--ks-border);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: background-color 0.15s ease;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--ks-bg-muted);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: var(--ks-radius-pill);
+    color: var(--ks-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--ks-bg-subtle);
+    color: var(--ks-text);
+  }
+
+  .input,
+  .select {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: var(--ks-radius-sm);
+    border: 1px solid var(--ks-border-strong);
+    background: var(--ks-bg-elevated);
+    color: var(--ks-text);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .input:focus,
+  .select:focus {
+    border-color: var(--ks-accent);
+    box-shadow: 0 0 0 3px var(--ks-accent-ring);
+  }
+
+  .label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ks-text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: var(--ks-radius-pill);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  input[type='range'] {
+    accent-color: var(--ks-accent);
+  }
+
+  @media (max-width: 900px) {
+    .ks-privacy-chip {
+      display: none;
+    }
+    .ks-header-inner {
+      padding: 0 12px;
+      gap: 8px;
+    }
+    .ks-brand-name {
+      display: none;
+    }
+    .ks-seg-item {
+      padding: 0 10px;
+      font-size: 12.5px;
+    }
+  }
+}
+
+@keyframes ksFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ksSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ksSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ksIndeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+.animate-fade-in {
+  animation: ksFadeIn 0.22s ease-out;
+}
+
+.animate-slide-up {
+  animation: ksSlideUp 0.22s ease-out;
+}
+
+.animate-indeterminate {
+  animation: ksIndeterminate 1.4s ease-in-out infinite;
+}
+
+.spin {
+  display: inline-block;
+  animation: ksSpin 1s linear infinite;
+}

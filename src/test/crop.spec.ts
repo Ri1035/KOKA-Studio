@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cropImage } from '../core/crop'
+import { cropImage } from '../modules/photo/core/crop'
 
 function makeImage(width: number, height: number): ImageData {
   const data = new Uint8ClampedArray(width * height * 4)

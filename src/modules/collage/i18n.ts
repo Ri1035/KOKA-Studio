@@ -1,0 +1,321 @@
+﻿import { createContext, useContext } from 'react'
+
+export type Lang = 'zh'
+
+/** 文案值：普通字符串，或带一个数字参数的函数 */
+type Value = string | ((n: number) => string)
+
+/** 中文词表（也是 key 的唯一来源） */
+const zh: Record<string, Value> = {
+  appTitle: '拼图工坊',
+  appTagline: '本地处理 · 图片不上传',
+  appVersion: 'v1.0',
+
+  // —— 原图比例拼图 ——
+  layoutMode: '布局方式',
+  layoutModeTemplate: '模板布局',
+  layoutModeOriginal: '原图比例拼图',
+  origGridTitle: '行列设置',
+  origRows: '行',
+  origCols: '列',
+  origGridHint: '图片保持原图比例不裁切，不受画框约束；调整行列即改变排布；画布比例可在「样式」中自定义',
+  origGridCurrent: '原图比例拼图',
+  origGridOverflow: (n) => `行列容量不足以放下全部图片，还有 ${n} 张未入画布，请增大行数或列数`,
+  ratioByOriginal: '原图比例拼图模式下图片按原始比例完整显示：画布比例「自动」时画布随图片排布；选择固定比例或自定义尺寸时，图片网格整体缩放居中（不裁切），多余区域显示背景色',
+
+  tabLayout: '布局',
+  tabStyle: '样式',
+  tabText: '文字',
+  tabExport: '导出',
+  tabAssets: '素材库',
+  tabLong: '长拼图',
+
+  // —— 长拼图 ——
+  longUpload: '上传图片',
+  longUploadHint: '按加入顺序纵向堆叠，顺序即长图从上到下的次序',
+  longNoImage: '还没有图片，点击上方按钮上传',
+  longStack: '图片顺序',
+  longMoveUp: '上移',
+  longMoveDown: '下移',
+  longRemove: '移除',
+  longCanvasWidth: '画布宽度',
+  longWidthHint: '电商详情页常用 750，公众号正文常用 1080',
+  longFeather: '模糊边缘',
+  longFeatherHint: '相邻两张图交界处重叠并渐隐过渡；值越大衔接越柔和，0 为硬拼接',
+  longTitle: '顶部标题',
+  longTitleText: '标题文字',
+  longTitleColor: '标题颜色',
+  longTitleSize: '标题字号',
+  longSectionImages: '图片',
+  longSectionStyle: '样式',
+  longSectionExport: '导出',
+  longSlice: '切片导出',
+  longSliceHint: '整图过高时切成多段下载，便于分屏上传到平台',
+  longSegment: '每段高度',
+  longTotalHeight: '总高',
+  longExportWidth: '导出宽度',
+  longExportSliceEmpty: '请先上传至少一张图片',
+  longTextPositionHint: '可在画布直接拖动文字；X/Y 滑条用于微调精确定位',
+  longTextDragHint: '点击 / 拖动文字可调整位置',
+  longInsertPick: '点击选择此位置，素材库图片将插入到它之后',
+  longInsertHint: '点击上方某张图，可让素材库图片插入到它之后（默认追加到末尾）',
+  longInsertActive: (n) => `素材库图片将插入到第 ${n} 张之后，点击素材的「加入拼图」即可插入`,
+  longInsertCancel: '取消选择',
+  textDeformX: '水平变形',
+  textDeformY: '垂直变形',
+  textSkew: '斜切',
+  deformPreset: '变形预设',
+  deformNormal: '常规',
+  deformWide: '拉宽',
+  deformTall: '拉高',
+  deformFlat: '压扁',
+  deformSlantL: '左倾',
+  deformSlantR: '右倾',
+
+  langSwitch: 'English',
+  newProject: '新建',
+  privacy: '图片全程在浏览器本地处理，不会上传到任何服务器',
+
+  imageCount: '图片数量',
+  imageCountHint: '选择要合并的图片张数（1 ~ 16）',
+  layoutPreset: '布局',
+  layoutCount: (n) => `${n} 种布局`,
+  currentLayout: '当前布局',
+  layoutPrev: '上一个',
+  layoutNext: '下一个',
+  layoutShuffle: '随机换一个',
+
+  canvasRatio: '画布比例',
+  ratioAuto: '自动',
+  margin: '边距',
+  gap: '间距',
+  radius: '圆角',
+  background: '背景色',
+  transparent: '透明背景',
+  transparentHint: '透明背景需导出 PNG 或 WebP；JPEG 会自动填充背景色',
+  resetStyle: '恢复默认',
+
+  exportFormat: '格式',
+  exportQuality: '质量',
+  exportWidth: '导出宽度',
+  widthCustom: '自定义',
+  outputSize: '输出尺寸',
+  exportHint: '提高宽度可获得更清晰的成图，文件体积也会随之变大',
+  exportWidthCustomHint: '自定义画布比例下，导出宽度会等比缩放上方画布尺寸，保证比例一致',
+  outputSizeCustomHint: '自定义画布比例下，输出尺寸 = 画布尺寸 ×（导出宽度 ÷ 基准宽度），与画布尺寸联动',
+  download: '下载图片',
+  downloading: '正在生成…',
+  lastExport: '上次导出',
+
+  addPhotos: '添加图片',
+  addMore: '继续添加',
+  dragHint: '拖拽 / 粘贴 / 点击上传',
+  photoTray: '图片',
+  autoFill: '自动填充',
+  clearAll: '清空',
+  unusedPhotos: (n) => `还有 ${n} 张未放入画布`,
+  notEnoughPhotos: (n) => `还差 ${n} 张图片`,
+  allFilled: '已全部填满',
+  emptyState: '先添加几张图片吧',
+  emptyStateHint: '或直接把图片拖到画布上 · 支持一次多选批量上传',
+
+  clickToAdd: '点击上传',
+  replace: '替换',
+  remove: '删除',
+  rotateLeft: '向左旋转',
+  rotateRight: '向右旋转',
+  flipH: '水平镜像',
+  flipV: '垂直镜像',
+  resetView: '复位构图',
+  moveLeft: '前移',
+  moveRight: '后移',
+  swapHint: '再点另一个格子即可交换两张图片',
+  panHint: '拖拽可平移，滚轮可缩放',
+
+  // 单格调整
+  cellEnlarge: '放大格子',
+  cellShrink: '缩小格子',
+  cellFrame: '框体调整',
+  cellFrameWidth: '框体宽度',
+  cellFrameHeight: '框体高度',
+  cellFrameReset: '重置框体',
+  cellFrameHint: '调整该格宽高，同行 / 同列的其它框体自动收缩重排（画布比例设为「自动」时会随之微调）',
+  cellBorder: '边框',
+  cellBorderWidth: '边框宽度',
+  cellBorderColor: '边框颜色',
+  cellBorderInward: '向内',
+  cellBorderOutward: '向外',
+  cellBorderCenter: '居中',
+  borderPattern: '边框样式',
+  patternSolid: '实线',
+  patternDashed: '虚线',
+  patternDotted: '点线',
+  patternDouble: '双线',
+  // 浮层素材
+  addAsOverlay: '添加为浮层',
+  overlayScale: '大小',
+  overlayRotate: '旋转',
+  overlayBorder: '边框',
+  overlayDelete: '删除浮层',
+  overlayHint: '拖拽浮层移动位置，选中后可用滑条或滚轮调整大小',
+
+  zoom: '缩放',
+  unsupportedWebp: '当前浏览器不支持 WebP，已自动改用 PNG',
+  exportFailed: '导出失败',
+  tooManyPhotos: (n) => `最多支持 ${n} 张图片`,
+  addFailed: (n) => `有 ${n} 个文件无法导入`,
+  fillFromTray: '按当前图片顺序填入画布',
+
+  // —— 单图自由调整（无缝模式配套） ——
+  fitScale: '缩放',
+  fitCover: '铺满裁切',
+  fitContain: '完整显示',
+  centerPhoto: '居中',
+  seamlessMode: '无缝拼图',
+  seamlessModeOn: '已开启',
+  seamlessHint: '图片之间及边缘不留任何间距或边框，紧密拼接',
+  seamlessOffHint: '开启后间距 / 边距 / 圆角归零，可关闭恢复留白样式',
+
+  addText: '添加文字',
+  textList: '文字图层',
+  noText: '还没有文字，点击上方按钮添加',
+  textContent: '文字内容',
+  textContentPlaceholder: '输入要叠加的文字…',
+  textFont: '字体',
+  textSize: '字号',
+  textColor: '颜色',
+  textBold: '粗体',
+  textItalic: '斜体',
+  textRotation: '旋转',
+  textAlign: '对齐',
+  alignLeft: '左对齐',
+  alignCenter: '居中',
+  alignRight: '右对齐',
+  textLineHeight: '行距',
+  textLetterSpacing: '字间距',
+  textUnderline: '下划线',
+  textStroke: '描边',
+  textStrokeWidth: '描边宽度',
+  textStrokeColor: '描边颜色',
+  textShadow: '阴影',
+  textShadowBlur: '阴影模糊',
+  textShadowColor: '阴影颜色',
+  textShadowOffsetX: '阴影水平偏移',
+  textShadowOffsetY: '阴影垂直偏移',
+  opacity: '不透明度',
+  textDelete: '删除文字',
+  textHint: '在画布上拖拽文字可调整位置',
+  fontDetecting: '正在检测系统字体…',
+  noFontDetected: '未检测到额外字体，将使用系统默认字体',
+
+  // —— 素材库 ——
+  assetUpload: '上传素材',
+  assetScanFolder: '扫描文件夹',
+  assetUploadHint: '支持多选或直接扫描文件夹，素材仅保存在本机浏览器（可反复使用）',
+  assetFolderHint: '选择本地图片文件夹批量导入（浏览器刷新后需重新选择）',
+  assetFolderScanDone: (n) => `已从文件夹导入 ${n} 张图片`,
+  assetFolderNoImages: '文件夹中未找到支持的图片格式',
+  assetLoading: '正在加载素材…',
+  assetEmpty: '素材库还是空的',
+  assetEditHint: '编辑素材',
+  assetAddToCollage: '加入拼图',
+  assetEdited: '已编辑',
+  assetEditSave: '保存为新素材',
+  assetEditNewText: '双击修改文字',
+  assetEditAddText: '添加文字',
+  assetEditAddSticker: '添加贴纸',
+  assetEditSize: '大小',
+  assetSaveDone: '已保存到素材库',
+  assetDeleteConfirm: '删除该素材？',
+  assetClearAllConfirm: '确定清空整个素材库吗？此操作不可撤销。',
+  assetClearAll: '清空素材库',
+  assetCleared: '素材库已清空',
+  cancel: '取消',
+  saving: '保存中…',
+  chipFree: '自由',
+  chip11: '1:1',
+  chip43: '4:3',
+  chip34: '3:4',
+  chip169: '16:9',
+
+  // —— 画布比例 ——
+  ratio11: '1:1',
+  ratio34: '3:4',
+  ratio916: '9:16',
+  ratio43: '4:3',
+  ratio169: '16:9',
+  ratioCustom: '自定义',
+  customSize: '画布尺寸',
+  customSizeHint: '宽高用来确定画布比例（成图形状）；实际导出像素宽度由下方「导出宽度」决定',
+
+  // —— 导出面板中文化 ——
+  lossless: '无损',
+  pngLosslessHint: 'PNG 为无损格式，质量固定',
+  exportSizeHint: '导出后会显示实际文件大小',
+
+  // —— 样式面板 ——
+  styleHint: '边距 / 间距 / 圆角以 {base}px 宽为基准等比缩放，改变导出尺寸不会影响观感。',
+
+  // —— 字体面板 ——
+  fontGeneric: '通用',
+  readLocalFonts: '读取本机字体',
+  localFontsLoaded: '已读取本机全部字体',
+  localFontsUnsupported: '当前浏览器不支持读取本机字体，已使用系统探测结果',
+  localFontsDenied: '已取消授权，未读取本机字体',
+
+  // —— 水印 ——
+  tabWatermark: '水印',
+  watermarkEnable: '启用水印',
+  watermarkTemplate: '水印模板',
+  watermarkTplTextTile: '平铺文字',
+  watermarkTplTextCenter: '居中文字',
+  watermarkTplTextCorner: '角标文字',
+  watermarkTplImageTile: '平铺图片',
+  watermarkTplImageCenter: '居中图片',
+  watermarkType: '类型',
+  watermarkTypeText: '文字',
+  watermarkTypeImage: '图片',
+  watermarkMode: '排布',
+  watermarkModeTile: '平铺',
+  watermarkModeSingle: '单个',
+  watermarkText: '水印文字',
+  watermarkTextPlaceholder: '例如：禁止转载 / 仅限预览',
+  watermarkUpload: '上传水印图片',
+  watermarkUploadReplace: '更换图片',
+  watermarkScale: '图片大小',
+  watermarkSpacing: '平铺间距',
+  watermarkPositionX: '水平位置',
+  watermarkPositionY: '垂直位置',
+  watermarkHint: '水印绘制在拼图最上层，预览与导出一致',
+
+  // —— 开发者信息 ——
+  about: '关于',
+  aboutDeveloper: '开发者',
+  aboutContact: '联系方式',
+  aboutLicense: '开源协议',
+  aboutIntro: '一款纯本地、无后端的在线拼图编辑器，图片全程在浏览器内处理，不会上传到任何服务器。',
+  aboutCopyLink: '复制分享链接',
+  aboutLinkCopied: '链接已复制',
+  aboutClose: '关闭',
+}
+
+
+export interface I18n {
+  lang: Lang
+  t: (key: string, arg?: number) => string
+}
+
+const t = (key: string, arg?: number): string => {
+  const value = zh[key]
+  if (typeof value === 'function') return value(arg ?? 0)
+  if (typeof value === 'string') return value
+  return key
+}
+
+const instance: I18n = { lang: 'zh', t }
+
+export const I18nContext = createContext<I18n>(instance)
+
+export function useI18n(): I18n {
+  return useContext(I18nContext)
+}
