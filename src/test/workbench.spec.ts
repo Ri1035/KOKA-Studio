@@ -54,12 +54,13 @@ describe('统一工作台注册与去重检查', () => {
 
   it('精简版 Shiki 高亮器支持全部 20 种配置语言与 6 套主题', async () => {
     for (const [lang] of CODE_LANGUAGES) {
-      const html = await highlightCodeSnippet('const n = 1;', lang, 'github-dark')
-      expect(html).toContain('<pre')
+      const res = await highlightCodeSnippet('const n = 1;', lang, 'github-dark')
+      expect(res.html).toContain('<pre')
     }
     for (const theme of CODE_THEMES) {
-      const html = await highlightCodeSnippet('const n = 1;', 'typescript', theme)
-      expect(html).toContain('<pre')
+      const res = await highlightCodeSnippet('const n = 1;', 'typescript', theme)
+      expect(res.html).toContain('<pre')
+      expect(res.bg).toMatch(/^#/)
     }
   })
 })

@@ -24,14 +24,16 @@ export default function CodeToImage() {
   const [fontSize, setFontSize] = useState(16)
   const [padding, setPadding] = useState(32)
   const [highlighted, setHighlighted] = useState('')
+  const [cardColors, setCardColors] = useState({ bg: '#24292e', fg: '#e1e4e8' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
 
   const renderHighlight = useCallback(async () => {
     try {
-      const html = await highlightCodeSnippet(code, lang, theme)
-      setHighlighted(html)
+      const res = await highlightCodeSnippet(code, lang, theme)
+      setHighlighted(res.html)
+      setCardColors({ bg: res.bg, fg: res.fg })
       setError('')
     } catch (err) {
       setError(err instanceof Error ? err.message : '高亮失败，请检查语言与代码')
@@ -155,17 +157,30 @@ export default function CodeToImage() {
         </div>
         <div
           ref={cardRef}
-          style={{ fontSize, padding }}
-          className="overflow-auto rounded-lg"
+          style={{
+            fontSize,
+            padding,
+            backgroundColor: cardColors.bg,
+            color: cardColors.fg,
+            border: '1px solid rgba(0, 0, 0, 0.08)',
+          }}
+          className="overflow-auto rounded-xl shadow-sm"
         >
           {highlighted ? (
-            <div
-              style={{ fontSize, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' }}
-              className="[&_pre]:!bg-transparent [&_pre]:!p-0 [&_pre]:!m-0 [&_pre]:overflow-visible"
-              dangerouslySetInnerHTML={{ __html: highlighted }}
-            />
+            <>
+              <div className="mb-3 flex items-center gap-1.5" aria-hidden="true">
+                <span className="inline-block h-3 w-3 rounded-full bg-[#ff5f56]" />
+                <span className="inline-block h-3 w-3 rounded-full bg-[#ffbd2e]" />
+                <span className="inline-block h-3 w-3 rounded-full bg-[#27c93f]" />
+              </div>
+              <div
+                style={{ fontSize, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' }}
+                className="[&_pre]:!bg-transparent [&_pre]:!p-0 [&_pre]:!m-0 [&_pre]:overflow-visible"
+                dangerouslySetInnerHTML={{ __html: highlighted }}
+              />
+            </>
           ) : (
-            <p className="py-8 text-center text-sm text-gray-500">生成中…</p>
+            <p className="py-8 text-center text-sm opacity-70">生成中…</p>
           )}
         </div>
         <p className="mt-2 text-xs text-gray-500">高亮由 shiki 提供（VS Code 同款引擎），导出为 2× 高清 PNG。</p>

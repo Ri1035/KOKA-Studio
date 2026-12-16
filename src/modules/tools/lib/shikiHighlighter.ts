@@ -86,12 +86,18 @@ async function getHighlighter(): Promise<HighlighterCore> {
   return corePromise
 }
 
+export interface HighlightResult {
+  html: string
+  bg: string
+  fg: string
+}
+
 /** 按需加载所选语言与主题的精简 Shiki 高亮器，避免全量打包两百余种闲置语法包 */
 export async function highlightCodeSnippet(
   code: string,
   lang: CodeLanguageId,
   theme: CodeThemeId,
-): Promise<string> {
+): Promise<HighlightResult> {
   const hl = await getHighlighter()
 
   if (!loadedLangs.has(lang)) {
@@ -105,5 +111,10 @@ export async function highlightCodeSnippet(
     loadedThemes.add(theme)
   }
 
-  return hl.codeToHtml(code, { lang, theme })
+  const themeObj = hl.getTheme(theme)
+  return {
+    html: hl.codeToHtml(code, { lang, theme }),
+    bg: themeObj.bg || '#1e1e1e',
+    fg: themeObj.fg || '#e5e7eb',
+  }
 }
