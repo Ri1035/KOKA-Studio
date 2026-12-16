@@ -45,12 +45,13 @@ export default function CollagePage() {
     toastTimer.current = window.setTimeout(() => setToast(null), 3200)
   }, [])
 
+  const { notice: storeNotice, setNotice: setStoreNotice } = store
   useEffect(() => {
-    if (store.notice) {
-      showToast(store.notice)
-      store.setNotice(null)
-    }
-  }, [store.notice, store.setNotice, showToast])
+    if (!storeNotice) return
+    const timer = window.setTimeout(() => setStoreNotice(null), 3200)
+    return () => window.clearTimeout(timer)
+  }, [storeNotice, setStoreNotice])
+  const visibleToast = toast ?? storeNotice
 
   const openPicker = useCallback((replaceIndex?: number) => {
     replaceIndexRef.current = replaceIndex ?? null
@@ -300,7 +301,7 @@ export default function CollagePage() {
           onChange={handleInputChange}
         />
 
-        {toast && <div className="toast">{toast}</div>}
+        {visibleToast && <div className="toast">{visibleToast}</div>}
       </div>
     </div>
   )

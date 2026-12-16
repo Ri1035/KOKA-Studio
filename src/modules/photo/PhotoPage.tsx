@@ -15,7 +15,7 @@ import { FilterPanel } from './components/panels/FilterPanel'
 import { RemoveBgPanel } from './components/panels/RemoveBgPanel'
 import { Base64Panel } from './components/panels/Base64Panel'
 import { TaskList } from './components/TaskList'
-import { buildSpec, defaultSettings, type UiSettings } from './components/ui-settings'
+import { buildSpec, loadUiSettings, saveUiSettings, type UiSettings } from './components/ui-settings'
 import { useTaskStore } from './store/useTaskStore'
 import { formatBytes, formatRatio } from './utils/format'
 import { saveBlob } from './utils/download'
@@ -41,17 +41,23 @@ export default function PhotoPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const paramMode = searchParams.get('mode') as ModeId | null
   const mode: ModeId = paramMode && VALID_MODES.has(paramMode) ? paramMode : 'compress'
-  const [settings, setSettings] = useState<UiSettings>(defaultSettings)
+  const [settings, setSettings] = useState<UiSettings>(loadUiSettings)
   const [notice, setNotice] = useState('')
   const [zipPercent, setZipPercent] = useState<number | null>(null)
 
   const { tasks, running, addFiles, removeTask, clearAll, startAll } = useTaskStore()
+  const firstPreviewUrl = tasks.find((t) => t.previewUrl)?.previewUrl ?? null
 
   const handleModeChange = (next: ModeId) => {
     setSearchParams(next === 'compress' ? {} : { mode: next }, { replace: true })
   }
 
-  const patch = (p: Partial<UiSettings>) => setSettings((s) => ({ ...s, ...p }))
+  const patch = (p: Partial<UiSettings>) =>
+    setSettings((s) => {
+      const next = { ...s, ...p }
+      saveUiSettings(next)
+      return next
+    })
 
   const doneTasks = tasks.filter((t) => t.status === 'done' && t.result)
   const totalIn = tasks.reduce((acc, t) => acc + t.size, 0)
@@ -108,7 +114,7 @@ export default function PhotoPage() {
         {mode === 'resize' && <ResizePanel settings={settings} onChange={patch} />}
         {mode === 'dpi' && <DpiPanel settings={settings} onChange={patch} />}
         {mode === 'gif' && <GifPanel settings={settings} onChange={patch} />}
-        {mode === 'clip' && <ClipPanel settings={settings} onChange={patch} />}
+        {mode === 'clip' && <ClipPanel settings={settings} onChange={patch} previewSrc={firstPreviewUrl} />}
         {mode === 'watermark' && <WatermarkPanel settings={settings} onChange={patch} />}
         {mode === 'filter' && <FilterPanel settings={settings} onChange={patch} />}
         {mode === 'remove-bg' && <RemoveBgPanel settings={settings} onChange={patch} />}

@@ -1,10 +1,11 @@
-import { processImage } from '../core/pipeline'
 import type { ProcessMeta, TaskSpec, WorkerRequest, WorkerResponse } from '../core/types'
 
 export interface PoolResult {
   blob: Blob
   meta: ProcessMeta
 }
+
+export type ProgressCallback = (label: string) => void
 
 interface PendingJob {
   file: File
@@ -79,11 +80,36 @@ function dispatch() {
   }
 }
 
-function runRemoveBgSerial(file: File, spec: TaskSpec): Promise<PoolResult> {
+function formatBgProgress(key: string, current: number, total: number): string {
+  const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0
+  if (/fetch|model/i.test(key)) return `下载模型 ${pct}%`
+  if (total > 0) return `本地抠图 ${pct}%`
+  return '本地抠图中'
+}
+
+function runRemoveBgSerial(
+  file: File,
+  spec: TaskSpec,
+  onProgress?: ProgressCallback,
+): Promise<PoolResult> {
   const run = async (): Promise<PoolResult> => {
-    const buffer = await file.arrayBuffer()
-    const out = await processImage(buffer, file.name, file.type, spec)
-    return { blob: new Blob([out.buffer], { type: out.mime }), meta: out.meta }
+    if (!spec.removeBg) throw new Error('缺少抠图参数')
+    onProgress?.('准备抠图引擎')
+    const { removeBackground } = await import('../core/removeBg')
+    const r = await removeBackground(file, spec.removeBg, (key, cur, total) => {
+      onProgress?.(formatBgProgress(key, cur, total))
+    })
+    return {
+      blob: r.blob,
+      meta: {
+        width: 0,
+        height: 0,
+        originalWidth: 0,
+        originalHeight: 0,
+        reached: true,
+        format: 'png',
+      },
+    }
   }
   const next = removeBgChain.then(run, run)
   removeBgChain = next.then(
@@ -95,14 +121,24 @@ function runRemoveBgSerial(file: File, spec: TaskSpec): Promise<PoolResult> {
 
 /**
  * 提交图片处理任务。
- * Worker 不可用时回退主线程执行；抠图任务在主线程按队列串行执行以控制内存峰值。
+ * - `dpi` 模式走轻量字节补丁快路径，零 WASM 开销；
+ * - `remove-bg` 动态加载推理库并在主线程串行执行，透传模型下载进度；
+ * - 其余编码/变换分发至 Web Worker 池，解耦主线程首屏包体。
  */
 export async function runTask(
   file: File,
   spec: TaskSpec,
+  onProgress?: ProgressCallback,
 ): Promise<PoolResult> {
+  if (spec.mode === 'dpi') {
+    const { processDpiTask } = await import('../core/dpiFast')
+    const buffer = await file.arrayBuffer()
+    const out = processDpiTask(buffer, file.name, file.type, spec.dpi)
+    return { blob: new Blob([out.buffer], { type: out.mime }), meta: out.meta }
+  }
+
   if (spec.mode === 'remove-bg') {
-    return runRemoveBgSerial(file, spec)
+    return runRemoveBgSerial(file, spec, onProgress)
   }
 
   const list = getWorkers()
@@ -113,6 +149,8 @@ export async function runTask(
     })
   }
 
+  // Worker 不可用时再按需动态加载完整流水线（避免静态打入主线程 chunk）
+  const { processImage } = await import('../core/pipeline')
   const buffer = await file.arrayBuffer()
   const out = await processImage(buffer, file.name, file.type, spec)
   return { blob: new Blob([out.buffer], { type: out.mime }), meta: out.meta }

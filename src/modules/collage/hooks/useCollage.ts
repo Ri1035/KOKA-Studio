@@ -201,19 +201,15 @@ export function useCollage() {
     })
   }, [photos.length])
 
-  // 原图比例拼图启用时，导入图片数变化后自动补足容量（保列补行，不足再补列）
-  useEffect(() => {
-    if (!origGrid.enabled) return
-    const photoCount = photos.length
-    if (origGrid.rows * origGrid.cols >= photoCount) return
-    setOrigGridRaw((prev) => {
-      let rows = Math.min(16, Math.max(1, Math.ceil(photoCount / Math.max(1, prev.cols))))
-      let cols = prev.cols
-      if (rows * cols < photoCount) cols = Math.min(16, Math.max(1, Math.ceil(photoCount / Math.max(1, rows))))
-      if (rows * cols < photoCount) rows = Math.min(16, Math.max(1, Math.ceil(photoCount / Math.max(1, cols))))
-      return { ...prev, rows, cols }
-    })
-  }, [photos.length, origGrid.enabled, origGrid.rows, origGrid.cols])
+  // 原图比例拼图启用时，导入图片数变化后派生自动补足容量（保列补行，不足再补列）
+  const effectiveOrigGrid = useMemo<OriginalGridConfig>(() => {
+    if (!origGrid.enabled || origGrid.rows * origGrid.cols >= photos.length) return origGrid
+    let rows = Math.min(16, Math.max(1, Math.ceil(photos.length / Math.max(1, origGrid.cols))))
+    let cols = origGrid.cols
+    if (rows * cols < photos.length) cols = Math.min(16, Math.max(1, Math.ceil(photos.length / Math.max(1, rows))))
+    if (rows * cols < photos.length) rows = Math.min(16, Math.max(1, Math.ceil(photos.length / Math.max(1, cols))))
+    return { ...origGrid, rows, cols }
+  }, [origGrid, photos.length])
 
   const setStyle = useCallback((patch: Partial<CanvasStyle>) => {
     setStyleRaw((prev) => ({ ...prev, ...patch }))
@@ -420,13 +416,13 @@ export function useCollage() {
    * 画布比例「自动」时画布随内容；固定 / 自定义比例时网格整体等比缩放居中（不裁切）。
    */
   const origSolution = useMemo(() => {
-    if (!origGrid.enabled || photos.length === 0) return null
+    if (!effectiveOrigGrid.enabled || photos.length === 0) return null
     const eff = effectiveStyle(style)
     const contentWidth = BASE_WIDTH - eff.margin * 2
     const sol = solveOriginalGrid(
       photos.map((p) => (p.width > 0 && p.height > 0 ? p.width / p.height : 1)),
-      origGrid.rows,
-      origGrid.cols,
+      effectiveOrigGrid.rows,
+      effectiveOrigGrid.cols,
       contentWidth,
       eff.gap,
     )
@@ -440,7 +436,7 @@ export function useCollage() {
       targetContentH = BASE_WIDTH / parseRatio(style.ratio, 1) - eff.margin * 2
     }
     return fitOriginalGrid(sol, targetContentH)
-  }, [origGrid.enabled, origGrid.rows, origGrid.cols, photos, style])
+  }, [effectiveOrigGrid.enabled, effectiveOrigGrid.rows, effectiveOrigGrid.cols, photos, style])
 
   /** 与格子顺序对齐的槽位（不足为 null） */
   const slots = useMemo<(PhotoItem | null)[]>(() => {
@@ -479,7 +475,7 @@ export function useCollage() {
     setCount,
     setLayoutIndex,
     // 原图比例拼图
-    origGrid,
+    origGrid: effectiveOrigGrid,
     setOrigGrid,
     origSolution,
     // 图片

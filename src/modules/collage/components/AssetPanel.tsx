@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { FolderOpen, FolderSearch, Pencil, Plus, Trash2, Upload, ImagePlus, Sparkles, X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import type { AssetItem } from '../types'
@@ -128,21 +128,17 @@ export function AssetPanel({ assetStore, onAddFileToCollage, onAddAsOverlay }: P
     [],
   )
 
+  // 若素材被删除或刷新后不存在，自动收起编辑器（派生状态，避免 effect 同步 setState）
+  const activeEditing = editing && assets.some((a) => a.id === editing.asset.id) ? editing : null
+
   const handleSaveEdited = useCallback(
     async (blob: Blob) => {
-      const saved = await saveEditedAsset(blob, editing?.asset.name ?? 'asset')
+      const saved = await saveEditedAsset(blob, activeEditing?.asset.name ?? 'asset')
       if (saved) showToast(t('assetSaveDone'))
       setEditing(null)
     },
-    [saveEditedAsset, editing, showToast, t],
+    [saveEditedAsset, activeEditing, showToast, t],
   )
-
-  // 若素材被删除或刷新后不存在，关闭编辑器
-  useEffect(() => {
-    if (editing && !assets.some((a) => a.id === editing.asset.id)) {
-      setEditing(null)
-    }
-  }, [assets, editing])
 
   return (
     <div className="asset-panel">
@@ -282,10 +278,10 @@ export function AssetPanel({ assetStore, onAddFileToCollage, onAddAsOverlay }: P
         )}
       </div>
 
-      {editing && (
+      {activeEditing && (
         <AssetEditor
-          asset={editing.asset}
-          sourceImage={editing.img}
+          asset={activeEditing.asset}
+          sourceImage={activeEditing.img}
           onSave={(blob) => void handleSaveEdited(blob)}
           onClose={() => setEditing(null)}
         />

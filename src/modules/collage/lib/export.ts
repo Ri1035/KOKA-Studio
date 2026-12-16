@@ -54,6 +54,8 @@ export function buildFilename(format: ExportFormat, width: number): string {
  * 所以「预览所见」=「导出所得」。
  */
 export async function renderToBlob(scene: CollageScene, options: ExportOptions): Promise<ExportResult> {
+  // 让出一帧，确保「导出中…」按钮状态先渲染再进行大图栅格化
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
   const mime = FORMAT_MIME[options.format]
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')

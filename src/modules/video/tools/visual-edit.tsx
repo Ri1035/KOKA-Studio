@@ -2,33 +2,25 @@
  * 视觉编辑型工具
  * 包含：画面裁剪、添加水印、去水印、调色、添加文字、添加字幕
  */
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import ToolShell from '../components/ToolShell'
 import FileUpload from '../components/FileUpload'
 import { useToolProcessor } from '../components/useToolProcessor'
 import { getToolById } from '../data/tools'
 import { useI18n } from '../i18n'
 import { renderTextToPng } from '../lib/utils'
+import { useSelectedMediaFile } from '../lib/fileUrl'
 
 /* ========== 视频画面裁剪 ========== */
 export function VideoCrop() {
   const tool = getToolById('video-crop')!
   const { t } = useI18n()
-  const [file, setFile] = useState<File | null>(null)
-  const [videoUrl, setVideoUrl] = useState('')
+  const { file, previewUrl: videoUrl, selectFile } = useSelectedMediaFile()
   const [dimensions, setDimensions] = useState({ w: 0, h: 0 })
   const [preset, setPreset] = useState('free')
   const [crop, setCrop] = useState({ x: 0, y: 0, w: 0, h: 0 })
   const videoRef = useRef<HTMLVideoElement>(null)
   const { processing, process, reset, ResultView, ProgressView, ErrorView } = useToolProcessor()
-
-  useEffect(() => {
-    if (file) {
-      const url = URL.createObjectURL(file)
-      setVideoUrl(url)
-      return () => URL.revokeObjectURL(url)
-    }
-  }, [file])
 
   const onLoaded = () => {
     if (videoRef.current) {
@@ -69,9 +61,9 @@ export function VideoCrop() {
 
   return (
     <ToolShell tool={tool} maxWidth="max-w-3xl">
-      <ResultView onReset={() => { setFile(null); setVideoUrl('') }} />
+      <ResultView onReset={() => selectFile(null)} />
       <FileUpload accept="video/*" selectedFiles={file ? [file] : []}
-        onFilesSelected={(f) => { setFile(f[0]); reset() }} onRemove={() => setFile(null)} />
+        onFilesSelected={(f) => { selectFile(f[0] ?? null); reset() }} onRemove={() => selectFile(null)} />
       {file && videoUrl && (
         <div className="mt-5 animate-slide-up">
           <div className="relative inline-block w-full">
@@ -100,7 +92,7 @@ export function VideoCrop() {
               <p className="text-xs text-gray-400">原始分辨率: {dimensions.w}×{dimensions.h} → 裁剪: {crop.w}×{crop.h}</p>
               <div className="flex gap-3">
                 <button onClick={handleStart} disabled={processing} className="btn-primary flex-1">{t('start')}</button>
-                <button onClick={() => { setFile(null); reset() }} className="btn-secondary">{t('reset')}</button>
+                <button onClick={() => { selectFile(null); reset() }} className="btn-secondary">{t('reset')}</button>
               </div>
             </div>
           )}
@@ -195,21 +187,12 @@ export function AddWatermark() {
 export function RemoveWatermark() {
   const tool = getToolById('remove-watermark')!
   const { t } = useI18n()
-  const [file, setFile] = useState<File | null>(null)
-  const [videoUrl, setVideoUrl] = useState('')
+  const { file, previewUrl: videoUrl, selectFile } = useSelectedMediaFile()
   const [dimensions, setDimensions] = useState({ w: 0, h: 0 })
   const [area, setArea] = useState({ x: 0, y: 0, w: 100, h: 50 })
   const [mode, setMode] = useState<'blur' | 'black'>('blur')
   const videoRef = useRef<HTMLVideoElement>(null)
   const { processing, process, reset, ResultView, ProgressView, ErrorView } = useToolProcessor()
-
-  useEffect(() => {
-    if (file) {
-      const url = URL.createObjectURL(file)
-      setVideoUrl(url)
-      return () => URL.revokeObjectURL(url)
-    }
-  }, [file])
 
   const onLoaded = () => {
     if (videoRef.current) {
@@ -246,9 +229,9 @@ export function RemoveWatermark() {
 
   return (
     <ToolShell tool={tool} maxWidth="max-w-3xl">
-      <ResultView onReset={() => { setFile(null); setVideoUrl('') }} />
+      <ResultView onReset={() => selectFile(null)} />
       <FileUpload accept="video/*" selectedFiles={file ? [file] : []}
-        onFilesSelected={(f) => { setFile(f[0]); reset() }} onRemove={() => setFile(null)} />
+        onFilesSelected={(f) => { selectFile(f[0] ?? null); reset() }} onRemove={() => selectFile(null)} />
       {file && videoUrl && (
         <div className="mt-5 animate-slide-up">
           <video ref={videoRef} src={videoUrl} onLoadedMetadata={onLoaded} controls className="w-full rounded-xl bg-black max-h-64" />
@@ -267,7 +250,7 @@ export function RemoveWatermark() {
               <p className="text-xs text-gray-400">视频分辨率: {dimensions.w}×{dimensions.h}</p>
               <div className="flex gap-3">
                 <button onClick={handleStart} disabled={processing} className="btn-primary flex-1">{t('start')}</button>
-                <button onClick={() => { setFile(null); reset() }} className="btn-secondary">{t('reset')}</button>
+                <button onClick={() => { selectFile(null); reset() }} className="btn-secondary">{t('reset')}</button>
               </div>
             </div>
           )}

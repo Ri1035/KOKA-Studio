@@ -1,5 +1,3 @@
-import gifsicle from 'gifsicle-wasm-browser'
-
 export interface GifResult {
   data: Uint8Array
   reached: boolean
@@ -7,6 +5,7 @@ export interface GifResult {
 }
 
 async function runGifsicle(input: Uint8Array, args: string): Promise<Uint8Array> {
+  const { default: gifsicle } = await import('gifsicle-wasm-browser')
   const file = new File([input.buffer as ArrayBuffer], 'in.gif', { type: 'image/gif' })
   const out = await gifsicle.run({
     input: [{ file, name: 'in.gif' }],

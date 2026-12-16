@@ -1,36 +1,28 @@
-import { decode as decodeJpeg, encode as encodeJpeg } from '@jsquash/jpeg'
-import { decode as decodePng, encode as encodePng } from '@jsquash/png'
-import { decode as decodeWebp, encode as encodeWebp } from '@jsquash/webp'
-import { optimise as oxipngOptimise } from '@jsquash/oxipng'
 import { FORMAT_MIME, type FormatId } from './types'
-import { isHeicFile, heicToJpegBlob } from './heic'
+import { detectFormat } from './format'
+import { heicToJpegBlob } from './heic'
 
-/** 从文件名/MIME 推断格式 */
-export function detectFormat(name: string, mime: string): FormatId | 'heic' | 'unknown' {
-  if (isHeicFile(name, mime)) return 'heic'
-  const ext = name.toLowerCase().split('.').pop() ?? ''
-  if (['jpg', 'jpeg', 'jpe', 'jfif'].includes(ext) || mime === 'image/jpeg') return 'jpeg'
-  if (ext === 'png' || mime === 'image/png') return 'png'
-  if (ext === 'webp' || mime === 'image/webp') return 'webp'
-  if (ext === 'avif' || mime === 'image/avif') return 'avif'
-  if (ext === 'gif' || mime === 'image/gif') return 'gif'
-  if (ext === 'bmp' || mime === 'image/bmp') return 'unknown' // 走原生解码回退
-  return 'unknown'
-}
+export { detectFormat }
 
-/** 编码为指定格式（quality 1-100，PNG 忽略 quality） */
+/** 编码为指定格式（quality 1-100，PNG 忽略 quality；编码器按需惰性加载） */
 export async function encodeImage(
   image: ImageData,
   format: FormatId,
   quality: number,
 ): Promise<Uint8Array> {
   switch (format) {
-    case 'jpeg':
-      return new Uint8Array(await encodeJpeg(flattenAlpha(image), { quality }))
-    case 'png':
-      return new Uint8Array(await encodePng(image))
-    case 'webp':
-      return new Uint8Array(await encodeWebp(image, { quality }))
+    case 'jpeg': {
+      const { encode } = await import('@jsquash/jpeg')
+      return new Uint8Array(await encode(flattenAlpha(image), { quality }))
+    }
+    case 'png': {
+      const { encode } = await import('@jsquash/png')
+      return new Uint8Array(await encode(image))
+    }
+    case 'webp': {
+      const { encode } = await import('@jsquash/webp')
+      return new Uint8Array(await encode(image, { quality }))
+    }
     case 'avif': {
       const { encode } = await import('@jsquash/avif')
       return new Uint8Array(await encode(image, { quality }))
@@ -42,12 +34,14 @@ export async function encodeImage(
 
 /** PNG 无损优化（oxipng），失败时回退原编码 */
 export async function optimisePng(image: ImageData): Promise<Uint8Array> {
+  const { encode } = await import('@jsquash/png')
   try {
-    const png = await encodePng(image)
-    const out = await oxipngOptimise(new Uint8Array(png).buffer as ArrayBuffer, { level: 2 })
+    const png = await encode(image)
+    const { optimise } = await import('@jsquash/oxipng')
+    const out = await optimise(new Uint8Array(png).buffer as ArrayBuffer, { level: 2 })
     return new Uint8Array(out)
   } catch {
-    return new Uint8Array(await encodePng(image))
+    return new Uint8Array(await encode(image))
   }
 }
 
@@ -68,12 +62,18 @@ async function decodeNative(blob: Blob): Promise<ImageData> {
 /** jSquash 解码回退（浏览器不支持的格式，或原生解码失败时） */
 async function decodeJsquash(buffer: ArrayBuffer, format: FormatId): Promise<ImageData> {
   switch (format) {
-    case 'jpeg':
-      return decodeJpeg(buffer)
-    case 'png':
-      return decodePng(buffer)
-    case 'webp':
-      return decodeWebp(buffer)
+    case 'jpeg': {
+      const { decode } = await import('@jsquash/jpeg')
+      return decode(buffer)
+    }
+    case 'png': {
+      const { decode } = await import('@jsquash/png')
+      return decode(buffer)
+    }
+    case 'webp': {
+      const { decode } = await import('@jsquash/webp')
+      return decode(buffer)
+    }
     case 'avif': {
       const { decode } = await import('@jsquash/avif')
       const img = await decode(buffer)

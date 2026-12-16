@@ -19,6 +19,26 @@ import { fetchFile, toBlobURL } from '@ffmpeg/util'
 let ffmpegInstance: FFmpeg | null = null
 let loadPromise: Promise<void> | null = null
 let loadFailed = false
+let cancelRequested = false
+
+export const FFMPEG_CANCELLED_MESSAGE = '已取消处理'
+
+export function isCancelledError(err: unknown): boolean {
+  return err instanceof Error && err.message === FFMPEG_CANCELLED_MESSAGE
+}
+
+/** 强制终止当前正在运行的 FFmpeg 实例并复位单例状态 */
+export function cancelCurrentFFmpeg(): void {
+  cancelRequested = true
+  try {
+    ffmpegInstance?.terminate()
+  } catch {
+    /* ignore */
+  }
+  ffmpegInstance = null
+  loadPromise = null
+  loadFailed = false
+}
 
 const FFMPEG_CORE_VERSION = '0.12.10'
 
@@ -219,7 +239,15 @@ export interface FFmpegTask {
 }
 
 export async function runFFmpegTask(task: FFmpegTask): Promise<Blob> {
-  const ffmpeg = await getFFmpeg()
+  cancelRequested = false
+  let ffmpeg: FFmpeg
+  try {
+    ffmpeg = await getFFmpeg()
+  } catch (e: any) {
+    if (cancelRequested) throw new Error(FFMPEG_CANCELLED_MESSAGE)
+    throw new Error(`FFmpeg 引擎加载失败：\n${formatError(e)}`)
+  }
+  if (cancelRequested) throw new Error(FFMPEG_CANCELLED_MESSAGE)
 
   try { await ffmpeg.deleteFile(task.outputName) } catch {}
 
@@ -254,6 +282,10 @@ export async function runFFmpegTask(task: FFmpegTask): Promise<Blob> {
         throw new Error(`FFmpeg 退出码: ${exitCode}\n最近日志:\n${lastLogs.slice(-8).join('\n')}`)
       }
     } catch (e: any) {
+      if (cancelRequested) {
+        cancelRequested = false
+        throw new Error(FFMPEG_CANCELLED_MESSAGE)
+      }
       for (const input of task.inputFiles) {
         try { await ffmpeg.deleteFile(input.name) } catch {}
       }
@@ -378,7 +410,7 @@ export async function probeInput(file: File | Blob, name: string): Promise<Input
   for (const line of logs) {
     if (/Stream #\d+:\d+.*: Audio:/.test(line)) result.hasAudio = true
     if (!result.width) {
-      const m = line.match(/Stream #\d+:\d+.*: Video:.*?(\d{2,5})x(\d{2,5})[\s,\[]/)
+      const m = line.match(/Stream #\d+:\d+.*: Video:.*?(\d{2,5})x(\d{2,5})[\s,[]/)
       if (m) { result.width = parseInt(m[1]); result.height = parseInt(m[2]) }
     }
   }
@@ -386,6 +418,12 @@ export async function probeInput(file: File | Blob, name: string): Promise<Input
 }
 
 export function resetFFmpeg() {
+  cancelRequested = false
+  try {
+    ffmpegInstance?.terminate()
+  } catch {
+    /* ignore */
+  }
   ffmpegInstance = null
   loadPromise = null
   loadFailed = false

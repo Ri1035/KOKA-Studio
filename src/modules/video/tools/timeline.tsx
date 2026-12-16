@@ -2,16 +2,16 @@
  * 时间轴型工具
  * 包含：视频裁剪、视频分割、音频剪辑
  */
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import { CheckCircle2, Download } from 'lucide-react'
 import ToolShell from '../components/ToolShell'
 import FileUpload from '../components/FileUpload'
 import { useToolProcessor } from '../components/useToolProcessor'
 import { getToolById } from '../data/tools'
 import { useI18n } from '../i18n'
-import { formatDuration } from '../lib/utils'
+import { formatDuration, downloadBlob, replaceExtension } from '../lib/utils'
 import { runFFmpegTask } from '../lib/ffmpegEngine'
-import { downloadBlob, replaceExtension } from '../lib/utils'
+import { useSelectedMediaFile } from '../lib/fileUrl'
 import ProgressBar from '../components/ProgressBar'
 
 /* 共享：时间范围选择器 */
@@ -61,21 +61,12 @@ function TimeRangePicker({
 export function VideoTrimmer() {
   const tool = getToolById('video-trimmer')!
   const { t } = useI18n()
-  const [file, setFile] = useState<File | null>(null)
-  const [videoUrl, setVideoUrl] = useState('')
+  const { file, previewUrl: videoUrl, selectFile } = useSelectedMediaFile()
   const [duration, setDuration] = useState(0)
   const [start, setStart] = useState(0)
   const [end, setEnd] = useState(0)
   const videoRef = useRef<HTMLVideoElement>(null)
   const { processing, process, reset, ResultView, ProgressView, ErrorView } = useToolProcessor()
-
-  useEffect(() => {
-    if (file) {
-      const url = URL.createObjectURL(file)
-      setVideoUrl(url)
-      return () => URL.revokeObjectURL(url)
-    }
-  }, [file])
 
   const onLoaded = () => {
     if (videoRef.current) {
@@ -97,9 +88,9 @@ export function VideoTrimmer() {
 
   return (
     <ToolShell tool={tool} maxWidth="max-w-3xl">
-      <ResultView onReset={() => { setFile(null); setVideoUrl('') }} />
+      <ResultView onReset={() => selectFile(null)} />
       <FileUpload accept="video/*" selectedFiles={file ? [file] : []}
-        onFilesSelected={(f) => { setFile(f[0]); reset() }} onRemove={() => { setFile(null); setVideoUrl('') }} />
+        onFilesSelected={(f) => { selectFile(f[0] ?? null); reset() }} onRemove={() => selectFile(null)} />
       {file && videoUrl && (
         <div className="mt-5 animate-slide-up">
           <video ref={videoRef} src={videoUrl} controls onLoadedMetadata={onLoaded}
@@ -110,7 +101,7 @@ export function VideoTrimmer() {
                 onStartChange={setStart} onEndChange={setEnd} />
               <div className="mt-6 flex gap-3">
                 <button onClick={handleStart} disabled={processing} className="btn-primary flex-1">{t('start')}</button>
-                <button onClick={() => { setFile(null); setVideoUrl(''); reset() }} className="btn-secondary">{t('reset')}</button>
+                <button onClick={() => { selectFile(null); reset() }} className="btn-secondary">{t('reset')}</button>
               </div>
             </div>
           )}
@@ -126,8 +117,7 @@ export function VideoTrimmer() {
 export function VideoSplitter() {
   const tool = getToolById('video-splitter')!
   const { t } = useI18n()
-  const [file, setFile] = useState<File | null>(null)
-  const [videoUrl, setVideoUrl] = useState('')
+  const { file, previewUrl: videoUrl, selectFile } = useSelectedMediaFile()
   const [duration, setDuration] = useState(0)
   const [splitPoints, setSplitPoints] = useState<number[]>([])
   const [newPoint, setNewPoint] = useState('')
@@ -137,14 +127,6 @@ export function VideoSplitter() {
   const [processing, setProcessing] = useState(false)
   const [results, setResults] = useState<{ blob: Blob; name: string }[]>([])
   const [currentIdx, setCurrentIdx] = useState(0)
-
-  useEffect(() => {
-    if (file) {
-      const url = URL.createObjectURL(file)
-      setVideoUrl(url)
-      return () => URL.revokeObjectURL(url)
-    }
-  }, [file])
 
   const onLoaded = () => {
     if (videoRef.current) setDuration(videoRef.current.duration)
@@ -205,13 +187,13 @@ export function VideoSplitter() {
             ))}
           </div>
           <button onClick={() => results.forEach((r, i) => setTimeout(() => downloadBlob(r.blob, r.name), i * 200))} className="btn-primary"><Download size={15} /> {t('downloadAll')}</button>
-          <button onClick={() => { setResults([]); setFile(null) }} className="btn-secondary ml-3">{t('reset')}</button>
+          <button onClick={() => { setResults([]); selectFile(null) }} className="btn-secondary ml-3">{t('reset')}</button>
         </div>
       )}
       {!(results.length > 0 && !processing) && (
         <>
           <FileUpload accept="video/*" selectedFiles={file ? [file] : []}
-            onFilesSelected={(f) => { setFile(f[0]); setResults([]) }} onRemove={() => setFile(null)} />
+            onFilesSelected={(f) => { selectFile(f[0] ?? null); setResults([]) }} onRemove={() => selectFile(null)} />
           {file && videoUrl && (
             <div className="mt-5 animate-slide-up">
               <video ref={videoRef} src={videoUrl} controls onLoadedMetadata={onLoaded}
@@ -258,7 +240,7 @@ export function VideoSplitter() {
                   {processing && <ProgressBar progress={(currentIdx + 1) / getSegments().length} label={`分割中 ${currentIdx + 1}/${getSegments().length}`} />}
                   <div className="flex gap-3">
                     <button onClick={handleStart} disabled={processing} className="btn-primary flex-1">{t('start')}</button>
-                    <button onClick={() => { setFile(null); setSplitPoints([]) }} className="btn-secondary">{t('reset')}</button>
+                    <button onClick={() => { selectFile(null); setSplitPoints([]) }} className="btn-secondary">{t('reset')}</button>
                   </div>
                 </div>
               )}
@@ -274,21 +256,12 @@ export function VideoSplitter() {
 export function AudioTrimmer() {
   const tool = getToolById('audio-trimmer')!
   const { t } = useI18n()
-  const [file, setFile] = useState<File | null>(null)
-  const [audioUrl, setAudioUrl] = useState('')
+  const { file, previewUrl: audioUrl, selectFile } = useSelectedMediaFile()
   const [duration, setDuration] = useState(0)
   const [start, setStart] = useState(0)
   const [end, setEnd] = useState(0)
   const audioRef = useRef<HTMLAudioElement>(null)
   const { processing, process, reset, ResultView, ProgressView, ErrorView } = useToolProcessor()
-
-  useEffect(() => {
-    if (file) {
-      const url = URL.createObjectURL(file)
-      setAudioUrl(url)
-      return () => URL.revokeObjectURL(url)
-    }
-  }, [file])
 
   const onLoaded = () => {
     if (audioRef.current) {
@@ -311,9 +284,9 @@ export function AudioTrimmer() {
 
   return (
     <ToolShell tool={tool}>
-      <ResultView onReset={() => { setFile(null); setAudioUrl('') }} />
+      <ResultView onReset={() => selectFile(null)} />
       <FileUpload accept="audio/*" selectedFiles={file ? [file] : []}
-        onFilesSelected={(f) => { setFile(f[0]); reset() }} onRemove={() => { setFile(null); setAudioUrl('') }} />
+        onFilesSelected={(f) => { selectFile(f[0] ?? null); reset() }} onRemove={() => selectFile(null)} />
       {file && audioUrl && (
         <div className="mt-5 animate-slide-up">
           <audio ref={audioRef} src={audioUrl} controls onLoadedMetadata={onLoaded} className="w-full" />
@@ -323,7 +296,7 @@ export function AudioTrimmer() {
                 onStartChange={setStart} onEndChange={setEnd} />
               <div className="mt-6 flex gap-3">
                 <button onClick={handleStart} disabled={processing} className="btn-primary flex-1">{t('start')}</button>
-                <button onClick={() => { setFile(null); reset() }} className="btn-secondary">{t('reset')}</button>
+                <button onClick={() => { selectFile(null); reset() }} className="btn-secondary">{t('reset')}</button>
               </div>
             </div>
           )}

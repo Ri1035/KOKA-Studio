@@ -37,7 +37,7 @@ function TaskItem({ task, onRemove }: { task: TaskItemType; onRemove: () => void
           {task.status === 'pending' && <span className="badge status-pending">待处理</span>}
           {task.status === 'running' && (
             <span className="badge status-running">
-              <Loader2 size={12} className="spin" /> 处理中
+              <Loader2 size={12} className="spin" /> {task.progressLabel || '处理中'}
             </span>
           )}
           {task.status === 'done' && r && (
@@ -50,6 +50,13 @@ function TaskItem({ task, onRemove }: { task: TaskItemType; onRemove: () => void
               {r.meta.width > 0 && r.meta.originalWidth > 0 && (
                 <span>
                   {r.meta.originalWidth}×{r.meta.originalHeight} → {r.meta.width}×{r.meta.height}
+                </span>
+              )}
+              {r.meta.dpi !== undefined && (
+                <span className="badge dpi-badge">
+                  {r.meta.originalDpi != null
+                    ? `${Math.round(r.meta.originalDpi)} → ${r.meta.dpi} DPI`
+                    : `${r.meta.dpi} DPI`}
                 </span>
               )}
               {r.meta.format.toUpperCase() && <span>{r.meta.format.toUpperCase()}</span>}

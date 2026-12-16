@@ -1,3 +1,4 @@
+import { useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import type { PanelProps } from './common'
 
 const RATIOS: { id: 'free' | '1:1' | '4:3' | '3:4' | '16:9' | '9:16'; label: string; w: number; h: number }[] = [
@@ -45,22 +46,98 @@ function Slider({
   )
 }
 
-/** 图片裁剪：比例预设 + 裁剪区域大小/位置（百分比） */
-export function ClipPanel({ settings, onChange }: PanelProps) {
+/** 图片裁剪：支持可视化拖拽选区 + 比例预设 + 百分比精调 */
+export function ClipPanel({
+  settings,
+  onChange,
+  previewSrc,
+}: PanelProps & { previewSrc?: string | null }) {
+  const stageRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef<{
+    startX: number
+    startY: number
+    originX: number
+    originY: number
+  } | null>(null)
+
+  const leftPct = Math.max(0, Math.min(100 - settings.clipW, settings.clipX))
+  const topPct = Math.max(0, Math.min(100 - settings.clipH, settings.clipY))
+
   const pickRatio = (id: (typeof RATIOS)[number]['id']) => {
     const r = RATIOS.find((x) => x.id === id)
     if (!r) return
-    onChange({ clipRatio: id, clipW: r.w, clipH: r.h })
+    onChange({
+      clipRatio: id,
+      clipW: r.w,
+      clipH: r.h,
+      clipX: Math.min(settings.clipX, 100 - r.w),
+      clipY: Math.min(settings.clipY, 100 - r.h),
+    })
+  }
+
+  const startDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: leftPct,
+      originY: topPct,
+    }
+  }
+
+  const moveDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current
+    const stage = stageRef.current
+    if (!d || !stage) return
+    const rect = stage.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) return
+    const dxPct = ((e.clientX - d.startX) / rect.width) * 100
+    const dyPct = ((e.clientY - d.startY) / rect.height) * 100
+    const nextX = Math.round(Math.max(0, Math.min(100 - settings.clipW, d.originX + dxPct)))
+    const nextY = Math.round(Math.max(0, Math.min(100 - settings.clipH, d.originY + dyPct)))
+    onChange({ clipX: nextX, clipY: nextY })
+  }
+
+  const endDrag = () => {
+    dragRef.current = null
   }
 
   return (
-    <div className="panel">
+    <div className="panel clip-panel">
+      {previewSrc && (
+        <div className="clip-preview-wrap">
+          <span className="field-label">可视化选区预览（可拖拽框选位置）</span>
+          <div ref={stageRef} className="clip-preview-stage">
+            <img src={previewSrc} alt="裁剪预览" draggable={false} />
+            <div
+              className="clip-box"
+              style={{
+                left: `${leftPct}%`,
+                top: `${topPct}%`,
+                width: `${settings.clipW}%`,
+                height: `${settings.clipH}%`,
+              }}
+              onPointerDown={startDrag}
+              onPointerMove={moveDrag}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+            >
+              <span className="clip-box-label">
+                {settings.clipW}% × {settings.clipH}%
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="field">
         <span className="field-label">裁剪比例</span>
         <div className="preset-row">
           {RATIOS.map((r) => (
             <button
               key={r.id}
+              type="button"
               className={`preset-chip${settings.clipRatio === r.id ? ' active' : ''}`}
               onClick={() => pickRatio(r.id)}
             >

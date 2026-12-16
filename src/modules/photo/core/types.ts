@@ -110,6 +110,10 @@ export interface ProcessMeta {
   /** 附加提示，如「无法压到指定大小，已输出最小体积」 */
   note?: string
   format: FormatId
+  /** 处理前的原图 DPI（仅 JPG/PNG 在修改 DPI 时读取，未标注为 null） */
+  originalDpi?: number | null
+  /** 写入后的目标 DPI */
+  dpi?: number
 }
 
 export interface WorkerRequest {

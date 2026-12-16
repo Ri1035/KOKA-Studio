@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import piexif from 'piexifjs'
 import { patchJpegDpi, readJpegDpi } from '../modules/photo/core/dpi-jpeg'
+import { processDpiTask } from '../modules/photo/core/dpiFast'
 
 /** 最小 JPEG：SOI + JFIF APP0(单位0/密度1) + EOI */
 function makeJpegWithJfif(): Uint8Array {
@@ -81,5 +82,13 @@ describe('patchJpegDpi', () => {
       const exifObj = piexif.load(toBin(out))
       expect(exifObj['0th']?.[piexif.ImageIFD.XResolution]).toEqual([targetDpi, 1])
     }
+  })
+
+  it('processDpiTask 快路径返回前后 DPI 元数据', () => {
+    const src = patchJpegDpi(makeJpegWithJfif(), 72)
+    const res = processDpiTask(src.buffer as ArrayBuffer, 'demo.jpg', 'image/jpeg', 1440)
+    expect(res.meta.originalDpi).toBe(72)
+    expect(res.meta.dpi).toBe(1440)
+    expect(readJpegDpi(new Uint8Array(res.buffer))).toBe(1440)
   })
 })

@@ -52,7 +52,10 @@ export function PreviewDialog({ task, onClose }: Props) {
           <span className="preview-name">{task.name}</span>
           {r && (
             <span className="preview-meta">
-              {r.meta.format.toUpperCase()} · {r.meta.width}×{r.meta.height} · {formatBytes(r.size)}
+              {r.meta.format.toUpperCase()}
+              {r.meta.width > 0 ? ` · ${r.meta.width}×${r.meta.height}` : ''}
+              {r.meta.dpi !== undefined ? ` · ${r.meta.dpi} DPI` : ''}
+              {` · ${formatBytes(r.size)}`}
             </span>
           )}
         </div>

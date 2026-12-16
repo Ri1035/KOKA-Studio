@@ -13,6 +13,7 @@ export interface TaskItem {
   /** 原图预览 URL（gif 动图可直接预览；heic 等无法预览时为空） */
   previewUrl: string | null
   status: TaskStatus
+  progressLabel?: string
   result?: {
     blob: Blob
     url: string
@@ -90,12 +91,19 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     await Promise.all(
       pending.map(async (task) => {
         if (task.result?.url) URL.revokeObjectURL(task.result.url)
-        patch(task.id, { status: 'running', error: undefined, result: undefined })
+        let lastLabel = ''
+        patch(task.id, { status: 'running', progressLabel: undefined, error: undefined, result: undefined })
         try {
-          const { blob, meta } = await runTask(task.file, spec)
+          const { blob, meta } = await runTask(task.file, spec, (label) => {
+            if (label !== lastLabel) {
+              lastLabel = label
+              patch(task.id, { progressLabel: label })
+            }
+          })
           const outName = outputName(task.name, FORMAT_EXT[meta.format])
           patch(task.id, {
             status: 'done',
+            progressLabel: undefined,
             result: {
               blob,
               url: URL.createObjectURL(blob),
@@ -107,6 +115,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         } catch (err) {
           patch(task.id, {
             status: 'error',
+            progressLabel: undefined,
             error: err instanceof Error ? err.message : String(err),
           })
         }

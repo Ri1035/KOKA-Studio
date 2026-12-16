@@ -73,16 +73,18 @@ async function analyzeImage(
 
 export function useAssets() {
   const [assets, setAssets] = useState<AssetItem[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
 
-  const refresh = useCallback(() => setRevision((v) => v + 1), [])
+  const refresh = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    setRevision((v) => v + 1)
+  }, [])
 
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
-    setError(null)
     getAssetBackend()
       .list()
       .then((items) => {

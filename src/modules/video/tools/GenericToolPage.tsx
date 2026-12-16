@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useParams, Link } from 'react-router'
 import { ArrowLeft, CheckCircle2, Download } from 'lucide-react'
 import { getToolById } from '../data/tools'
@@ -6,7 +6,8 @@ import { useI18n } from '../i18n'
 import FileUpload from '../components/FileUpload'
 import ProgressBar from '../components/ProgressBar'
 import { ToolIcon } from '../components/ToolIcon'
-import { runFFmpegTask } from '../lib/ffmpegEngine'
+import { cancelCurrentFFmpeg, isCancelledError, runFFmpegTask } from '../lib/ffmpegEngine'
+import { makeIoNames } from '../lib/fileUrl'
 import { generateFFmpegArgs, QUALITY_OPTIONS } from '../lib/ffmpegCommands'
 import { transcodeWithFallback, type NativeContainer } from '../lib/webcodecs'
 import { replaceExtension, downloadBlob, formatFileSize } from '../lib/utils'
@@ -24,6 +25,7 @@ export default function GenericToolPage() {
   const [result, setResult] = useState<{ blob: Blob; name: string } | null>(null)
   const [error, setError] = useState('')
   const [engineLoading, setEngineLoading] = useState(false)
+  const cancelledRef = useRef(false)
 
   if (!tool) {
     return (
@@ -38,16 +40,25 @@ export default function GenericToolPage() {
 
   const config = tool.genericConfig
 
+  const handleCancel = () => {
+    cancelledRef.current = true
+    cancelCurrentFFmpeg()
+    setProcessing(false)
+    setEngineLoading(false)
+    setProgress(0)
+    setError('已取消处理')
+  }
+
   const handleStart = async () => {
     if (!file || !config) return
+    cancelledRef.current = false
     setProcessing(true)
     setEngineLoading(true)
     setProgress(0)
     setError('')
     setResult(null)
 
-    const inputName = `input_${Date.now()}.${file.name.split('.').pop()}`
-    const outputName = `output_${Date.now()}.${config.outputExt}`
+    const { inputName, outputName } = makeIoNames(file.name, config.outputExt)
 
     try {
       const allParams = { ...params }
@@ -83,7 +94,11 @@ export default function GenericToolPage() {
 
       setResult({ blob, name: replaceExtension(file.name, config.outputExt) })
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : '处理失败，请重试')
+      if (cancelledRef.current || isCancelledError(e)) {
+        setError('已取消处理')
+      } else {
+        setError(e instanceof Error ? e.message : '处理失败，请重试')
+      }
     } finally {
       setProcessing(false)
       setEngineLoading(false)
@@ -180,8 +195,13 @@ export default function GenericToolPage() {
             )}
 
             {processing && (
-              <div className="mt-5 animate-slide-up">
+              <div className="mt-5 animate-slide-up space-y-2.5">
                 <ProgressBar progress={progress} label={engineLoading ? t('loadingEngine') : t('processing')} indeterminate={engineLoading} />
+                <div className="flex justify-end">
+                  <button type="button" onClick={handleCancel} className="btn-secondary text-xs">
+                    取消处理
+                  </button>
+                </div>
               </div>
             )}
 

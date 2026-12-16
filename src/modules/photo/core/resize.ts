@@ -1,8 +1,8 @@
-import squooshResize from '@jsquash/resize'
 import type { ResizeSpec } from './types'
 
-/** 高质量缩放（lanczos3） */
+/** 高质量缩放（lanczos3，按需加载） */
 export async function resizeImage(image: ImageData, width: number, height: number): Promise<ImageData> {
+  const { default: squooshResize } = await import('@jsquash/resize')
   return squooshResize(image, { width, height, method: 'lanczos3' })
 }
 

@@ -708,6 +708,60 @@
   color: var(--ks-text-tertiary);
 }
 
+.photo-scope .dpi-badge {
+  background: var(--ks-accent-soft);
+  color: var(--ks-accent);
+}
+
+.photo-scope .clip-preview-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.photo-scope .clip-preview-stage {
+  position: relative;
+  display: inline-block;
+  align-self: flex-start;
+  max-width: min(360px, 100%);
+  border-radius: var(--ks-radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--ks-border);
+  background: #e5e5ea;
+  user-select: none;
+  touch-action: none;
+}
+
+.photo-scope .clip-preview-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  width: auto;
+  height: auto;
+}
+
+.photo-scope .clip-box {
+  position: absolute;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.44);
+  cursor: move;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 4px;
+}
+
+.photo-scope .clip-box-label {
+  padding: 1px 6px;
+  border-radius: var(--ks-radius-pill);
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
 @media (max-width: 720px) {
   .photo-scope {
     padding: 18px 12px 40px;

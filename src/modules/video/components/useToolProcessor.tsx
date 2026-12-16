@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { CheckCircle2, Download } from 'lucide-react'
 import ProgressBar from './ProgressBar'
-import { runFFmpegTask } from '../lib/ffmpegEngine'
+import { cancelCurrentFFmpeg, isCancelledError, runFFmpegTask } from '../lib/ffmpegEngine'
 import { transcodeWithFallback, type NativeContainer } from '../lib/webcodecs'
 import { downloadBlob, replaceExtension, formatFileSize } from '../lib/utils'
 import { useI18n } from '../i18n'
@@ -32,8 +32,26 @@ export function useToolProcessor() {
   const [result, setResult] = useState<ResultState | null>(null)
   const historyIdRef = useRef<string | null>(null)
   const startTimeRef = useRef<number>(0)
+  const cancelledRef = useRef(false)
+
+  const cancel = () => {
+    cancelledRef.current = true
+    cancelCurrentFFmpeg()
+    setProcessing(false)
+    setEngineLoading(false)
+    setProgress(0)
+    setError('已取消处理')
+    if (historyIdRef.current) {
+      updateHistory(historyIdRef.current, {
+        status: 'failed',
+        errorMessage: '用户取消处理',
+        duration: Date.now() - startTimeRef.current,
+      })
+    }
+  }
 
   const process = async (opts: UseToolProcessorOptions) => {
+    cancelledRef.current = false
     setProcessing(true)
     setEngineLoading(true)
     setProgress(0)
@@ -102,6 +120,15 @@ export function useToolProcessor() {
 
       opts.onSuccess?.(r)
     } catch (e: unknown) {
+      if (cancelledRef.current || isCancelledError(e)) {
+        setError('已取消处理')
+        updateHistory(record.id, {
+          status: 'failed',
+          errorMessage: '用户取消处理',
+          duration: Date.now() - startTimeRef.current,
+        })
+        return
+      }
       const errMsg = e instanceof Error ? e.message : String(e || '处理失败，请重试')
       setError(errMsg)
 
@@ -179,13 +206,18 @@ export function useToolProcessor() {
   const ProgressView = () => {
     if (!processing) return null
     return (
-      <div className="mt-5 animate-slide-up">
+      <div className="mt-5 animate-slide-up space-y-2.5">
         <ProgressBar
           progress={progress}
           label={engineLoading ? t('loadingEngine') : t('processing')}
           indeterminate={engineLoading}
           showPercent={!engineLoading}
         />
+        <div className="flex justify-end">
+          <button type="button" onClick={cancel} className="btn-secondary text-xs">
+            取消处理
+          </button>
+        </div>
       </div>
     )
   }
@@ -202,5 +234,5 @@ export function useToolProcessor() {
     )
   }
 
-  return { processing, progress, error, result, process, reset, ResultView, ProgressView, ErrorView }
+  return { processing, progress, error, result, process, cancel, reset, ResultView, ProgressView, ErrorView }
 }

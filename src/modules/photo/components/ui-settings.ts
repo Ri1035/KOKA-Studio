@@ -107,6 +107,36 @@ function targetBytes(value: number, unit: 'KB' | 'MB'): number {
   return Math.round(value * (unit === 'MB' ? 1024 * 1024 : 1024))
 }
 
+export const SETTINGS_STORAGE_KEY = 'koka_photo_settings_v1'
+
+/** 从 localStorage 读取上次使用的参数（字段级兜底，不抛错） */
+export function loadUiSettings(): UiSettings {
+  try {
+    if (typeof localStorage === 'undefined') return defaultSettings
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY)
+    if (!raw) return defaultSettings
+    const parsed = JSON.parse(raw) as Partial<UiSettings> | null
+    if (!parsed || typeof parsed !== 'object') return defaultSettings
+    return {
+      ...defaultSettings,
+      ...parsed,
+      dpi: parsed.dpi !== undefined ? clampDpi(Number(parsed.dpi)) : defaultSettings.dpi,
+    }
+  } catch {
+    return defaultSettings
+  }
+}
+
+/** 持久化参数至 localStorage */
+export function saveUiSettings(settings: UiSettings): void {
+  try {
+    if (typeof localStorage === 'undefined') return
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings))
+  } catch {
+    /* 隐私模式或配额限制时忽略 */
+  }
+}
+
 /** 由 UI 设置构建处理任务参数 */
 export function buildSpec(mode: ModeId, s: UiSettings): TaskSpec {
   const dpi = s.dpiEnabled ? s.dpi : undefined

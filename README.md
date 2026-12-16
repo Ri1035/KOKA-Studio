@@ -22,3 +22,12 @@ npm run preview  # 本地预览（含 COOP/COEP 隔离头）
 ## 在线地址
 
 - https://photo-toolkit.pages.dev
+
+## 仓库分支说明
+
+| 分支 | 说明 | 部署状态 |
+| --- | --- | --- |
+| `main` | KOKA Studio 主分支（整合图片、拼图与音视频工坊） | 当前启用，部署至生产站点 |
+| `legacy/photo-toolkit` | 原「泡泡图片工坊」独立仓库历史存档 | 仅归档，不启用 / 不部署 |
+| `legacy/pingtu` | 原「拼图工坊」独立仓库历史存档 | 仅归档，不启用 / 不部署 |
+| `legacy/videokit-clone` | 原「音视频工坊」独立仓库历史存档 | 仅归档，不启用 / 不部署 |

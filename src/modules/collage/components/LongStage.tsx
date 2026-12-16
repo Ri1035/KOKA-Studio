@@ -42,14 +42,19 @@ export function LongStage({ store, selectedTextId, onSelectText }: Props) {
   // 离屏基础层缓存：背景/棋盘格 + 图片堆叠 + 标题（静态，仅在这些变化或容器尺寸变化时重画）。
   // 拖拽文字时直接 drawImage 贴回，避免逐帧重跑 paintCell 的离屏渐变，显著降低卡顿。
   const baseCanvasRef = useRef<HTMLCanvasElement>(document.createElement('canvas'))
+  const baseCacheRef = useRef<{
+    photos: typeof scene.photos
+    style: typeof scene.style
+    designW: number
+    drawW: number
+    drawH: number
+  } | null>(null)
   const textDrag = useRef<TextDrag | null>(null)
   // rAF 合并拖拽位移：一帧只提交一次状态更新，避免高频 pointer 事件导致重渲抖动
   const textDragRaf = useRef<number | null>(null)
   const pendingTextMove = useRef<{ id: string; x: number; y: number } | null>(null)
   const [boxW, setBoxW] = useState(0)
   const [isDropping, setIsDropping] = useState(false)
-  // 基础层重画后自增，驱动动态层在下一次渲染时重新合成
-  const [baseKey, setBaseKey] = useState(0)
 
   // 预览绘制尺寸：以设计宽度为准，过低时放大填满可用宽度，高度封顶
   const drawSize = useMemo(() => {
@@ -81,23 +86,6 @@ export function LongStage({ store, selectedTextId, onSelectText }: Props) {
     setViewY((el.scrollTop + el.clientHeight / 2) / el.scrollHeight)
   }, [setViewY])
 
-  // —— 基础层：背景/棋盘格 + 图片堆叠 + 标题 ——
-  // 只在图片、样式或容器尺寸变化时重画到离屏画布，拖拽文字不会触碰这层。
-  useEffect(() => {
-    if (!drawSize || scene.photos.length === 0) return
-    const { designW, drawW, drawH } = drawSize
-    const base = baseCanvasRef.current
-    if (base.width !== drawW) base.width = drawW
-    if (base.height !== drawH) base.height = drawH
-    const ctx = base.getContext('2d')
-    if (!ctx) return
-    drawLongCollage(ctx, { ...scene, style: { ...scene.style, width: designW } }, drawW, {
-      layers: 'base',
-      checkerboard: scene.style.transparent,
-    })
-    setBaseKey((k) => k + 1)
-  }, [scene.photos, scene.style, drawSize])
-
   /** 计算文字在画布设计坐标系里的外接盒（与 drawText 使用同一 fontSize 缩放） */
   const textBounds = useCallback(
     (text: TextItem, w: number, h: number): { x: number; y: number; w: number; h: number } | null => {
@@ -128,18 +116,47 @@ export function LongStage({ store, selectedTextId, onSelectText }: Props) {
     [],
   )
 
-  // 组合绘制：贴回缓存的 base，再叠加上动态层（文字 + 水印）+ 选中框。
-  // 字体缩放口径与 drawLongCollage 一致（fontSize 以 1600 为基准）。
+  // 基础层按需重画（仅图片/样式/尺寸变化时）+ 动态层（文字/水印/选中框）合成绘制。
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas || !drawSize || scene.photos.length === 0) return
-    const { drawW, drawH } = drawSize
+    const { designW, drawW, drawH } = drawSize
+    const base = baseCanvasRef.current
+    const prev = baseCacheRef.current
+    const baseDirty =
+      !prev ||
+      prev.photos !== scene.photos ||
+      prev.style !== scene.style ||
+      prev.designW !== designW ||
+      prev.drawW !== drawW ||
+      prev.drawH !== drawH ||
+      base.width !== drawW ||
+      base.height !== drawH
+
+    if (baseDirty) {
+      if (base.width !== drawW) base.width = drawW
+      if (base.height !== drawH) base.height = drawH
+      const bCtx = base.getContext('2d')
+      if (bCtx) {
+        drawLongCollage(bCtx, { ...scene, style: { ...scene.style, width: designW } }, drawW, {
+          layers: 'base',
+          checkerboard: scene.style.transparent,
+        })
+        baseCacheRef.current = {
+          photos: scene.photos,
+          style: scene.style,
+          designW,
+          drawW,
+          drawH,
+        }
+      }
+    }
+
     if (canvas.width !== drawW) canvas.width = drawW
     if (canvas.height !== drawH) canvas.height = drawH
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    const base = baseCanvasRef.current
     if (base.width === drawW && base.height === drawH) ctx.drawImage(base, 0, 0)
 
     // 附加文字（动态层）
@@ -167,7 +184,7 @@ export function LongStage({ store, selectedTextId, onSelectText }: Props) {
         ctx.restore()
       }
     }
-  }, [scene.texts, selectedTextId, scene.watermark, scene.watermarkImage, baseKey, drawSize, texts, textBounds])
+  }, [scene, selectedTextId, drawSize, texts, textBounds])
 
   /** 命中测试：返回鼠标位置下的文字 id（后加入的在上层） */
   const textAt = useCallback(

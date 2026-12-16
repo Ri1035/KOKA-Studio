@@ -1,14 +1,15 @@
 import { decodeImage, detectFormat, encodeImage, optimisePng, mimeOf } from './codecs'
 import { encodeWithTarget, type CompressOutcome } from './compress'
 import { computeTargetSize, resizeImage } from './resize'
-import { patchJpegDpi } from './dpi-jpeg'
-import { patchPngDpi } from './dpi-png'
+import { patchJpegDpi, readJpegDpi } from './dpi-jpeg'
+import { patchPngDpi, readPngDpi } from './dpi-png'
+import { patchDpiWithMeta } from './dpiFast'
 import { compressGif, compressGifToTarget, resizeGif } from './gif'
 import { cropImage } from './crop'
 import { applyWatermark } from './watermark'
 import { applyFilter } from './filter'
 import { removeBackground } from './removeBg'
-import { FORMAT_MIME, type ProcessMeta, type TaskSpec } from './types'
+import { type ProcessMeta, type TaskSpec } from './types'
 
 export interface ProcessOutput {
   buffer: ArrayBuffer
@@ -84,13 +85,20 @@ export async function processImage(
 
   // ── 独立 DPI 模式：无损字节补丁，不解码像素 ──
   if (spec.mode === 'dpi') {
-    const fmt = inputFormat === 'jpeg' || inputFormat === 'png' ? inputFormat : null
-    if (!fmt || !spec.dpi) throw new Error('修改 DPI 仅支持 JPG 和 PNG 格式')
-    const out = fmt === 'jpeg' ? patchJpegDpi(inputBytes, spec.dpi) : patchPngDpi(inputBytes, spec.dpi)
+    const { out, fmt, originalDpi, dpi } = patchDpiWithMeta(inputBytes, inputFormat, spec.dpi)
     return {
       buffer: toArrayBuffer(out),
-      mime: FORMAT_MIME[fmt],
-      meta: { width: 0, height: 0, originalWidth: 0, originalHeight: 0, reached: true, format: fmt },
+      mime: mimeOf(fmt),
+      meta: {
+        width: 0,
+        height: 0,
+        originalWidth: 0,
+        originalHeight: 0,
+        reached: true,
+        format: fmt,
+        dpi,
+        originalDpi,
+      },
     }
   }
 
@@ -179,6 +187,14 @@ export async function processImage(
   }
 
   const finalBytes = applyDpi(outcome.data, outputFormat, spec.dpi)
+  const dpiApplied = Boolean(spec.dpi && (outputFormat === 'jpeg' || outputFormat === 'png'))
+  const originalDpi = dpiApplied
+    ? inputFormat === 'jpeg'
+      ? readJpegDpi(inputBytes)
+      : inputFormat === 'png'
+        ? readPngDpi(inputBytes)
+        : null
+    : undefined
   return {
     buffer: toArrayBuffer(finalBytes),
     mime: mimeOf(outputFormat),
@@ -190,6 +206,7 @@ export async function processImage(
       reached: outcome.reached,
       note: outcome.note,
       format: outputFormat,
+      ...(dpiApplied ? { dpi: spec.dpi, originalDpi } : {}),
     },
   }
 }
