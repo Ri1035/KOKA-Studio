@@ -1214,7 +1214,7 @@ export default function EraserPage() {
                 <span>消除引擎</span>
                 <select
                   className="apple-select"
-                  style={{ width: 164, height: 32, fontSize: 12.5 }}
+                  style={{ minWidth: 186, flex: '1 1 180px', height: 32, fontSize: 12.5 }}
                   value={engine}
                   onChange={(e) => setEngine(e.target.value as EraserEngine)}
                 >

@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
 import { CheckCircle2, Download } from 'lucide-react'
 import ProgressBar from './ProgressBar'
+import { ImageHandoffButtons } from './ImageHandoffButtons'
 import { cancelCurrentFFmpeg, isCancelledError, runFFmpegTask } from '../lib/ffmpegEngine'
 import { transcodeWithFallback, type NativeContainer } from '../lib/webcodecs'
 import { downloadBlob, replaceExtension, formatFileSize } from '../lib/utils'
@@ -199,6 +200,7 @@ export function useToolProcessor() {
             {t('reset')}
           </button>
         </div>
+        <ImageHandoffButtons blob={result.blob} name={result.name} />
       </div>
     )
   }

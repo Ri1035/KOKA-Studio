@@ -6,6 +6,7 @@ import { useI18n } from '../i18n'
 import FileUpload from '../components/FileUpload'
 import ProgressBar from '../components/ProgressBar'
 import { ToolIcon } from '../components/ToolIcon'
+import { ImageHandoffButtons } from '../components/ImageHandoffButtons'
 import { cancelCurrentFFmpeg, isCancelledError, runFFmpegTask } from '../lib/ffmpegEngine'
 import { makeIoNames } from '../lib/fileUrl'
 import { generateFFmpegArgs, QUALITY_OPTIONS } from '../lib/ffmpegCommands'
@@ -269,6 +270,7 @@ export default function GenericToolPage() {
                 {t('reset')}
               </button>
             </div>
+            <ImageHandoffButtons blob={result.blob} name={result.name} />
           </div>
         )}
       </div>

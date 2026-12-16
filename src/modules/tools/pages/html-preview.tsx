@@ -7,13 +7,13 @@ const DEFAULT_HTML = `<!doctype html>
   <meta charset="UTF-8" />
   <title>预览示例</title>
   <style>
-    body { font-family: system-ui, sans-serif; padding: 24px; }
-    h1 { color: #2563eb; }
-    button { padding: 8px 16px; border: 2px solid black; background: black; color: white; font-weight: 700; cursor: pointer; }
+    body { font-family: system-ui, sans-serif; padding: 24px; color: #1d1d1f; }
+    h1 { color: #0071e3; }
+    button { padding: 8px 16px; border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 10px; background: #0071e3; color: white; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
-  <h1>Hello TOOLBOX</h1>
+  <h1>Hello KOKA Studio</h1>
   <p>在左侧编辑 HTML，右侧实时预览。</p>
   <button onclick="this.textContent = '点击了 ' + new Date().toLocaleTimeString()">点我</button>
 </body>

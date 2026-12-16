@@ -1,45 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { codeToHtml } from 'shiki'
 import { toPng } from 'html-to-image'
-
-const LANGUAGES = [
-  ['typescript', 'TypeScript'],
-  ['javascript', 'JavaScript'],
-  ['python', 'Python'],
-  ['java', 'Java'],
-  ['go', 'Go'],
-  ['rust', 'Rust'],
-  ['c', 'C'],
-  ['cpp', 'C++'],
-  ['csharp', 'C#'],
-  ['php', 'PHP'],
-  ['ruby', 'Ruby'],
-  ['swift', 'Swift'],
-  ['kotlin', 'Kotlin'],
-  ['sql', 'SQL'],
-  ['json', 'JSON'],
-  ['html', 'HTML'],
-  ['css', 'CSS'],
-  ['bash', 'Bash'],
-  ['xml', 'XML'],
-  ['yaml', 'YAML'],
-] as const
-
-const THEMES = ['github-dark', 'github-light', 'dracula', 'one-dark-pro', 'nord', 'tokyo-night'] as const
+import {
+  CODE_LANGUAGES,
+  CODE_THEMES,
+  highlightCodeSnippet,
+  type CodeLanguageId,
+  type CodeThemeId,
+} from '../lib/shikiHighlighter'
 
 const DEFAULT_CODE = `// 代码高亮示例
 function greet(name: string): string {
   return \`你好，\${name}！\`
 }
 
-const tools = [25]
-tools.forEach((n) => console.log(greet('KOKA Studio')))
+const modules = ['图片工坊', '框选消除', '拼图工坊', '音视频', '开发工具']
+console.log(greet('KOKA Studio'), modules.length)
 `
 
 export default function CodeToImage() {
   const [code, setCode] = useState(DEFAULT_CODE)
-  const [lang, setLang] = useState<string>('typescript')
-  const [theme, setTheme] = useState<string>('github-dark')
+  const [lang, setLang] = useState<CodeLanguageId>('typescript')
+  const [theme, setTheme] = useState<CodeThemeId>('github-dark')
   const [fontSize, setFontSize] = useState(16)
   const [padding, setPadding] = useState(32)
   const [highlighted, setHighlighted] = useState('')
@@ -49,10 +30,7 @@ export default function CodeToImage() {
 
   const renderHighlight = useCallback(async () => {
     try {
-      const html = await codeToHtml(code, {
-        lang,
-        theme: theme as (typeof THEMES)[number],
-      })
+      const html = await highlightCodeSnippet(code, lang, theme)
       setHighlighted(html)
       setError('')
     } catch (err) {
@@ -103,10 +81,10 @@ export default function CodeToImage() {
             <select
               id="ci-lang"
               value={lang}
-              onChange={(e) => setLang(e.target.value)}
+              onChange={(e) => setLang(e.target.value as CodeLanguageId)}
               className="w-full rounded-xl border border-black/10 p-2 text-sm font-bold outline-none focus:border-[#0071e3]"
             >
-              {LANGUAGES.map(([value, label]) => (
+              {CODE_LANGUAGES.map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -120,10 +98,10 @@ export default function CodeToImage() {
             <select
               id="ci-theme"
               value={theme}
-              onChange={(e) => setTheme(e.target.value)}
+              onChange={(e) => setTheme(e.target.value as CodeThemeId)}
               className="w-full rounded-xl border border-black/10 p-2 text-sm font-bold outline-none focus:border-[#0071e3]"
             >
-              {THEMES.map((t) => (
+              {CODE_THEMES.map((t) => (
                 <option key={t} value={t}>
                   {t}
                 </option>

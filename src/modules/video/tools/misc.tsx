@@ -2,14 +2,17 @@
  * 其他特殊工具
  * 包含：预览图提取、添加背景音乐
  */
-import { useEffect, useState } from 'react'
-import { CheckCircle2, Download } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { CheckCircle2, Download, LayoutGrid } from 'lucide-react'
+import { blobToTransferFile, useWorkbenchTransfer } from '../../../shared/workbenchTransfer'
 import ToolShell from '../components/ToolShell'
 import FileUpload from '../components/FileUpload'
 import { useToolProcessor } from '../components/useToolProcessor'
 import { getToolById } from '../data/tools'
 import { useI18n } from '../i18n'
-import { runFFmpegTask } from '../lib/ffmpegEngine'
+import { cancelCurrentFFmpeg, isCancelledError, runFFmpegTask } from '../lib/ffmpegEngine'
+import { makeIoNames } from '../lib/fileUrl'
 import { downloadBlob } from '../lib/utils'
 import ProgressBar from '../components/ProgressBar'
 
@@ -21,6 +24,9 @@ interface FrameItem {
 
 /* ========== 视频预览图提取 ========== */
 export function ThumbnailExtract() {
+  const navigate = useNavigate()
+  const sendToCollage = useWorkbenchTransfer((s) => s.sendToCollage)
+  const sendManyToCollage = useWorkbenchTransfer((s) => s.sendManyToCollage)
   const tool = getToolById('thumbnail-extract')!
   const { t } = useI18n()
   const [file, setFile] = useState<File | null>(null)
@@ -29,29 +35,40 @@ export function ThumbnailExtract() {
   const [processing, setProcessing] = useState(false)
   const [results, setResults] = useState<FrameItem[]>([])
   const [progress, setProgress] = useState(0)
+  const resultsRef = useRef<FrameItem[]>([])
+  const cancelledRef = useRef(false)
 
   const clearResults = () => {
-    setResults((prev) => {
-      prev.forEach((item) => URL.revokeObjectURL(item.url))
-      return []
-    })
+    resultsRef.current.forEach((item) => URL.revokeObjectURL(item.url))
+    resultsRef.current = []
+    setResults([])
   }
 
   useEffect(() => {
     return () => {
-      results.forEach((item) => URL.revokeObjectURL(item.url))
+      resultsRef.current.forEach((item) => URL.revokeObjectURL(item.url))
+      resultsRef.current = []
     }
-  }, [results])
+  }, [])
+
+  const handleCancel = () => {
+    cancelledRef.current = true
+    cancelCurrentFFmpeg()
+    setProcessing(false)
+    setProgress(0)
+  }
 
   const handleStart = async () => {
     if (!file) return
+    cancelledRef.current = false
     setProcessing(true)
     clearResults()
     setProgress(0)
-    const inputName = `input_${Date.now()}.${file.name.split('.').pop()}`
+    const { inputName } = makeIoNames(file.name, format)
     const n = parseInt(count, 10)
 
     for (let i = 0; i < n; i++) {
+      if (cancelledRef.current) break
       setProgress((i + 1) / n)
       const outputName = `frame_${i + 1}.${format}`
       const timestamp = `${(i / n) * 100}%`
@@ -61,19 +78,24 @@ export function ThumbnailExtract() {
           args: ['-i', inputName, '-vf', `select='eq(n,${i * 30})'`, '-vsync', 'vfr', '-frames:v', '1', outputName],
           outputName,
         })
-        const url = URL.createObjectURL(blob)
-        setResults((prev) => [...prev, { blob, name: outputName, url }])
-      } catch {
+        if (cancelledRef.current) break
+        const item = { blob, name: outputName, url: URL.createObjectURL(blob) }
+        resultsRef.current = [...resultsRef.current, item]
+        setResults(resultsRef.current)
+      } catch (e: unknown) {
+        if (cancelledRef.current || isCancelledError(e)) break
         try {
           const blob = await runFFmpegTask({
             inputFiles: [{ name: inputName, file }],
             args: ['-i', inputName, '-ss', timestamp, '-frames:v', '1', outputName],
             outputName,
           })
-          const url = URL.createObjectURL(blob)
-          setResults((prev) => [...prev, { blob, name: outputName, url }])
-        } catch {
-          // 跳过无法抽取的时间点
+          if (cancelledRef.current) break
+          const item = { blob, name: outputName, url: URL.createObjectURL(blob) }
+          resultsRef.current = [...resultsRef.current, item]
+          setResults(resultsRef.current)
+        } catch (err: unknown) {
+          if (cancelledRef.current || isCancelledError(err)) break
         }
       }
     }
@@ -92,23 +114,45 @@ export function ThumbnailExtract() {
             {results.map((r, i) => (
               <div key={i} className="relative group">
                 <img src={r.url} alt={r.name} className="w-full rounded-xl object-cover aspect-video bg-gray-100" />
-                <button
-                  type="button"
-                  onClick={() => downloadBlob(r.blob, r.name)}
-                  className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl flex items-center justify-center gap-1.5 text-white text-sm"
-                >
-                  <Download size={14} /> 下载
-                </button>
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl flex items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => downloadBlob(r.blob, r.name)}
+                    className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-gray-900"
+                  >
+                    <Download size={12} /> 下载
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sendToCollage(blobToTransferFile(r.blob, r.name))
+                      navigate('/collage')
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-gray-900"
+                  >
+                    <LayoutGrid size={12} /> 拼图
+                  </button>
+                </div>
               </div>
             ))}
           </div>
-          <div className="flex gap-3 justify-center">
+          <div className="flex flex-wrap gap-3 justify-center">
             <button
               type="button"
               onClick={() => results.forEach((r, i) => setTimeout(() => downloadBlob(r.blob, r.name), i * 150))}
               className="btn-primary"
             >
               <Download size={15} /> {t('downloadAll')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sendManyToCollage(results.slice(0, 16).map((r) => blobToTransferFile(r.blob, r.name)))
+                navigate('/collage')
+              }}
+              className="btn-secondary"
+            >
+              <LayoutGrid size={15} /> {results.length > 16 ? '前 16 帧发到拼图' : '全部发到拼图'}
             </button>
             <button
               type="button"
@@ -154,7 +198,16 @@ export function ThumbnailExtract() {
                   <option value="webp">WebP</option>
                 </select>
               </div>
-              {processing && <ProgressBar progress={progress} label="抽取帧中…" />}
+              {processing && (
+                <div className="space-y-2.5">
+                  <ProgressBar progress={progress} label="抽取帧中…" />
+                  <div className="flex justify-end">
+                    <button type="button" onClick={handleCancel} className="btn-secondary text-xs">
+                      取消提取
+                    </button>
+                  </div>
+                </div>
+              )}
               <div className="flex gap-3">
                 <button type="button" onClick={handleStart} disabled={processing} className="btn-primary flex-1">
                   {t('start')}
