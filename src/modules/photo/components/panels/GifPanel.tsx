@@ -9,12 +9,14 @@ export function GifPanel({ settings, onChange }: PanelProps) {
         <span className="field-label">压缩方式</span>
         <div className="preset-row">
           <button
+            type="button"
             className={`preset-chip${s.gifMode === 'lossy' ? ' active' : ''}`}
             onClick={() => onChange({ gifMode: 'lossy' })}
           >
             按压缩强度
           </button>
           <button
+            type="button"
             className={`preset-chip${s.gifMode === 'target' ? ' active' : ''}`}
             onClick={() => onChange({ gifMode: 'target' })}
           >

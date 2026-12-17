@@ -3,6 +3,7 @@ import { Download, FileImage, X } from 'lucide-react'
 import { saveBlob } from '../utils/download'
 import { formatBytes } from '../utils/format'
 import type { TaskItem } from '../store/useTaskStore'
+import { SplitCompare } from './SplitCompare'
 
 interface Props {
   task: TaskItem
@@ -50,12 +51,17 @@ export function PreviewDialog({ task, onClose }: Props) {
       <div className="preview-header">
         <div className="preview-title">
           <span className="preview-name">{task.name}</span>
-          {r && (
+          {r ? (
             <span className="preview-meta">
               {r.meta.format.toUpperCase()}
               {r.meta.width > 0 ? ` · ${r.meta.width}×${r.meta.height}` : ''}
               {r.meta.dpi !== undefined ? ` · ${r.meta.dpi} DPI` : ''}
               {` · ${formatBytes(r.size)}`}
+            </span>
+          ) : (
+            <span className="preview-meta">
+              {task.origWidth && task.origHeight ? `${task.origWidth}×${task.origHeight} · ` : ''}
+              {formatBytes(task.size)}
             </span>
           )}
         </div>
@@ -82,12 +88,12 @@ export function PreviewDialog({ task, onClose }: Props) {
                   className={`compare-tab${compare === 'split' ? ' active' : ''}`}
                   onClick={() => setCompare('split')}
                 >
-                  左右对比
+                  拖拽对比
                 </button>
               )}
             </div>
           )}
-          {r?.url && (
+          {r?.url && compare !== 'split' && (
             <div className="compare-tabs" role="group" aria-label="缩放">
               <button
                 type="button"
@@ -116,10 +122,10 @@ export function PreviewDialog({ task, onClose }: Props) {
         </div>
       </div>
 
-      <div className={`preview-stage${zoom === 'actual' ? ' actual' : ''}`}>
+      <div className={`preview-stage${zoom === 'actual' && compare !== 'split' ? ' actual' : ''}`}>
         {r?.url ? (
           compare === 'split' && task.previewUrl ? (
-            <SplitView beforeSrc={task.previewUrl} afterSrc={r.url} name={task.name} />
+            <SplitCompare beforeSrc={task.previewUrl} afterSrc={r.url} name={task.name} />
           ) : (
             <img
               className="preview-img"
@@ -143,31 +149,13 @@ export function PreviewDialog({ task, onClose }: Props) {
       </div>
 
       <span className="preview-hint">
-        {zoom === 'actual' ? '已按原始像素显示，可滚动查看 · ' : ''}
+        {compare === 'split'
+          ? '左右拖动分割线对比原图与处理结果 · '
+          : zoom === 'actual'
+            ? '已按原始像素显示，可滚动查看 · '
+            : ''}
         点击遮罩或按 ESC 关闭
       </span>
     </dialog>
-  )
-}
-
-function SplitView({
-  beforeSrc,
-  afterSrc,
-  name,
-}: {
-  beforeSrc: string
-  afterSrc: string
-  name: string
-}) {
-  return (
-    <div className="compare-handle">
-      <img className="preview-img" src={afterSrc} alt={`${name} 处理后`} />
-      <div className="compare-before">
-        <img className="preview-img" src={beforeSrc} alt={`${name} 原图`} />
-      </div>
-      <span className="split-line" />
-      <span className="split-label left">原图</span>
-      <span className="split-label right">处理后</span>
-    </div>
   )
 }

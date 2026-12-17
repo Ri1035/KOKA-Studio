@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { computeTargetSize } from '../modules/photo/core/resize'
+import { filterFilesForMode } from '../modules/photo/utils/fileFilter'
 import {
   DEFAULT_DPI,
   DEFAULT_RESIZE_PX,
@@ -74,5 +75,15 @@ describe('修改尺寸默认配置与锁定纵横比计算', () => {
       width: 800,
       height: 500,
     })
+  })
+
+  it('按模式过滤拖入/粘贴的文件列表', () => {
+    const png = new File(['x'], 'a.png', { type: 'image/png' })
+    const gif = new File(['x'], 'b.gif', { type: 'image/gif' })
+    const txt = new File(['x'], 'c.txt', { type: 'text/plain' })
+
+    expect(filterFilesForMode('dpi', [png, gif]).accepted).toEqual([png])
+    expect(filterFilesForMode('gif', [png, gif]).accepted).toEqual([gif])
+    expect(filterFilesForMode('resize', [png, gif, txt]).accepted).toEqual([png, gif])
   })
 })

@@ -19,6 +19,8 @@ export function clampDpi(value: number, fallback: number = DEFAULT_DPI): number 
 }
 
 export interface UiSettings {
+  /** 拖入图片后自动开始处理 */
+  autoProcess: boolean
   /** 固定质量 1-100 */
   quality: number
   /** 输出格式 */
@@ -68,6 +70,7 @@ export interface UiSettings {
 }
 
 export const defaultSettings: UiSettings = {
+  autoProcess: false,
   quality: 75,
   outputFormat: 'original',
   targetValue: 200,

@@ -29,6 +29,7 @@ export function WatermarkPanel({ settings, onChange }: PanelProps) {
           {POSITIONS.map((p) => (
             <button
               key={p.id}
+              type="button"
               className={`preset-chip${settings.wmPosition === p.id ? ' active' : ''}`}
               onClick={() => onChange({ wmPosition: p.id })}
             >
