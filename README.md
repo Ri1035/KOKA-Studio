@@ -6,7 +6,7 @@
 
 **简洁苹果浅色风格的纯本地多媒体与开发者工作台**
 
-**当前版本 `v1.4`** · **纯浏览器离线运算 · MIT License**
+**当前版本 `v1.6`** · **纯浏览器离线运算 · MIT License**
 
 [在线工作台](https://photo-toolkit.pages.dev) · [更新日志](CHANGELOG.md) · [问题反馈](https://github.com/Ri1035/photo-toolkit/issues)
 
@@ -21,7 +21,7 @@
 
 | 路由 | 工作台 | 核心能力 | 本地运算内核 |
 | --- | --- | --- | --- |
-| `/` · `/photo` | **图片工坊** | **修改 DPI**（800 / 1440 预设，上限 65535）、修改尺寸、可视化裁剪、网格切图、压缩 / 指定大小、格式转换、Base64、SVGO、GIF 压缩、水印滤镜、智能抠图 | `@jsquash/*`、零 WASM DPI 补丁、`gifsicle`、`heic-to`、`@imgly/background-removal`、`svgo` |
+| `/` · `/photo` | **图片工坊** | **修改尺寸**（默认按像素，800×800 / 1440×1440 预设 + 锁定纵横比）、修改 DPI（72~600 预设，多段元数据无损同步写入）、可视化裁剪、网格切图、压缩 / 指定大小、格式转换、Base64、SVGO、GIF 压缩、水印滤镜、智能抠图 | `@jsquash/*`、零 WASM DPI 补丁、`gifsicle`、`heic-to`、`@imgly/background-removal`、`svgo` |
 | `/eraser` | **框选消除** | 矩形框选消除艺术字/杂物/水印、**框外像素逐字节无损导出 PNG**、浮动贴纸叠加、本地 LaMa AI 模型缓存管理 | 多尺度 PatchMatch + 隔离 Worker 单线程 `onnxruntime-web`（LaMa ONNX） |
 | `/collage` | **拼图工坊** | 1~16 张图片网格拼图（207 套布局 + 原图比例拼图）、无缝拼接、长拼图交叉渐变与切片、自由文字与水印模板、本地素材库 | Canvas 2D 高清渲染 + 统一 `IndexedDB` 共享素材库 |
 | `/video` | **音视频工坊** | 52 项常用音视频工具：格式互转、裁剪拼接、无损流拷贝、音频提取、配乐调色、加减水印、视频转 GIF 与多帧抽取，支持处理中途取消 | `@ffmpeg/ffmpeg` 多线程内核 + 浏览器原生 `WebCodecs` |
@@ -53,7 +53,7 @@ flowchart LR
 
 - **独立 Worker 隔离推理**：`框选消除` 使用独立的模块 Worker 并在 `/ort/` 载入单线程版 `onnxruntime-web` WASM，彻底避免与首页「智能抠图」（`@imgly/background-removal`）争抢线程或全局状态；`LaMa 198 MB` 模型支持自建 R2 / HF 镜像多源断点续传与 CacheStorage 持久化。
 - **按需拆分与快路径**：
-  - 独立「修改 DPI」直走 JPEG `APP0` / PNG `pHYs` 原生二进制零重编码路径，既无损又免加载编解码器；
+  - 独立「修改 DPI」直走原生二进制零重编码路径，同步改写 PNG（`pHYs / eXIf / XMP`）与 JPEG（`JFIF / EXIF / APP13 / XMP`）全量分辨率块，既无损又免加载编解码器；
   - 视频 `ffmpeg`、图片 Wasm 编解码器、20 款开发工具以及 `shiki/core` 精选 20 种代码语言包均严格按操作或路由动态懒加载；
   - 图片批量队列按执行槽位延迟读取内存并串行控制抠图推理，防止多图并发内存峰值与 ObjectURL 泄漏。
 - **跨源隔离头兼容**：`Vite` 与生产站点统一配置 `Cross-Origin-Opener-Policy: same-origin` 与 `Cross-Origin-Embedder-Policy: credentialless`，兼顾多线程 `ffmpeg.wasm` (`SharedArrayBuffer`) 与跨域 AI 模型权重加载。

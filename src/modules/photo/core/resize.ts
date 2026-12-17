@@ -26,6 +26,14 @@ export function computeTargetSize(
   if (!width && !height) return null
 
   if (keepRatio) {
+    if (width && height) {
+      const scaleW = width / origW
+      const scaleH = height / origH
+      if (scaleW <= scaleH) {
+        return { width, height: Math.max(1, Math.round((origH * width) / origW)) }
+      }
+      return { width: Math.max(1, Math.round((origW * height) / origH)), height }
+    }
     if (width && !height) {
       return { width, height: Math.max(1, Math.round((origH * width) / origW)) }
     }

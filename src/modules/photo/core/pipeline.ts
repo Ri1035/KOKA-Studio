@@ -67,7 +67,13 @@ export async function processImage(
     let reached = true
     let note: string | undefined
     if (spec.mode === 'resize') {
-      out = await resizeGif(inputBytes, spec.resize.width, spec.resize.height, spec.resize.percent)
+      out = await resizeGif(
+        inputBytes,
+        spec.resize.width,
+        spec.resize.height,
+        spec.resize.percent,
+        spec.resize.keepRatio,
+      )
     } else if (spec.gif.targetBytes && (spec.mode === 'target-size' || spec.mode === 'gif')) {
       const r = await compressGifToTarget(inputBytes, spec.gif.targetBytes)
       out = r.data

@@ -9,8 +9,8 @@ const GROUPS: { label: string; modes: ModeDef[] }[] = [
   {
     label: '尺寸',
     modes: [
-      { id: 'dpi', label: '修改 DPI' },
       { id: 'resize', label: '修改尺寸' },
+      { id: 'dpi', label: '修改 DPI' },
       { id: 'clip', label: '图片裁剪' },
       { id: 'split', label: '网格切图' },
     ],

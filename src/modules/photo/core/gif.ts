@@ -63,17 +63,22 @@ export async function compressGifToTarget(input: Uint8Array, targetBytes: number
   }
 }
 
-/** GIF 修改尺寸（--resize / --scale） */
+/** GIF 修改尺寸（--resize / --resize-touch / --scale） */
 export async function resizeGif(
   input: Uint8Array,
   width?: number,
   height?: number,
   percent?: number,
+  keepRatio = true,
 ): Promise<Uint8Array> {
   if (percent !== undefined && percent > 0 && percent !== 100) {
     return runGifsicle(input, `--scale ${(percent / 100).toFixed(3)}`)
   }
+  if (!width && !height) return input
   const w = width ? String(width) : '_'
   const h = height ? String(height) : '_'
+  if (keepRatio && width && height) {
+    return runGifsicle(input, `--resize-touch ${w}x${h}`)
+  }
   return runGifsicle(input, `--resize ${w}x${h}`)
 }

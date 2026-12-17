@@ -61,7 +61,7 @@ export function QualitySlider({
   )
 }
 
-/** 支持自由清空与键入的 DPI 数值输入框（外部点预设时通过 base 校验立即同步，避免退格瞬间回弹 800） */
+/** 支持自由清空与键入的 DPI 数值输入框（外部点预设时通过 base 校验立即同步，避免退格瞬间回弹） */
 export function DpiNumberInput({
   value,
   onChange,

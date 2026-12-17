@@ -42,12 +42,13 @@ const VALID_MODES: ReadonlySet<ModeId> = new Set([
   'remove-bg',
 ])
 
+const DEFAULT_MODE: ModeId = 'resize'
 const STANDALONE_MODES = new Set<ModeId>(['base64', 'split', 'svg'])
 
 export default function PhotoPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const paramMode = searchParams.get('mode') as ModeId | null
-  const mode: ModeId = paramMode && VALID_MODES.has(paramMode) ? paramMode : 'compress'
+  const mode: ModeId = paramMode && VALID_MODES.has(paramMode) ? paramMode : DEFAULT_MODE
   const [settings, setSettings] = useState<UiSettings>(loadUiSettings)
   const [notice, setNotice] = useState('')
   const [zipPercent, setZipPercent] = useState<number | null>(null)
@@ -64,7 +65,7 @@ export default function PhotoPage() {
   }, [consumePhotoFiles, addFiles])
 
   const handleModeChange = (next: ModeId) => {
-    setSearchParams(next === 'compress' ? {} : { mode: next }, { replace: true })
+    setSearchParams(next === DEFAULT_MODE ? {} : { mode: next }, { replace: true })
   }
 
   const patch = (p: Partial<UiSettings>) =>
@@ -113,7 +114,7 @@ export default function PhotoPage() {
         <div>
           <h1 className="photo-hero-title">图片工坊</h1>
           <p className="photo-hero-sub">
-            修改 DPI 与尺寸裁剪 · 网格切图 · 压缩到指定大小 · 格式互转与 SVG · GIF 压缩 · 水印滤镜 · 智能抠图
+            修改尺寸与 DPI · 图片裁剪 · 网格切图 · 压缩到指定大小 · 格式互转与 SVG · GIF 压缩 · 水印滤镜 · 智能抠图
           </p>
         </div>
       </div>

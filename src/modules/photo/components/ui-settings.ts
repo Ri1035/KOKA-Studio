@@ -5,9 +5,12 @@ import type {
   WatermarkPosition,
 } from '../core/types'
 
-export const DPI_PRESETS = [800, 1440] as const
-export const DEFAULT_DPI = DPI_PRESETS[0]
+export const DPI_PRESETS = [72, 96, 150, 300, 600] as const
+export const DEFAULT_DPI = 300
 export const MAX_DPI = 65535
+
+export const RESIZE_PX_PRESETS = [800, 1440] as const
+export const DEFAULT_RESIZE_PX = RESIZE_PX_PRESETS[0]
 
 /** 规范化用户输入的 DPI（JPEG APP0 为 uint16，上限 65535） */
 export function clampDpi(value: number, fallback: number = DEFAULT_DPI): number {
@@ -69,9 +72,9 @@ export const defaultSettings: UiSettings = {
   outputFormat: 'original',
   targetValue: 200,
   targetUnit: 'KB',
-  resizeMode: 'percent',
-  width: undefined,
-  height: undefined,
+  resizeMode: 'px',
+  width: DEFAULT_RESIZE_PX,
+  height: DEFAULT_RESIZE_PX,
   keepRatio: true,
   percent: 50,
   dpiEnabled: false,
@@ -107,7 +110,7 @@ function targetBytes(value: number, unit: 'KB' | 'MB'): number {
   return Math.round(value * (unit === 'MB' ? 1024 * 1024 : 1024))
 }
 
-export const SETTINGS_STORAGE_KEY = 'koka_photo_settings_v1'
+export const SETTINGS_STORAGE_KEY = 'koka_photo_settings_v2'
 
 /** 从 localStorage 读取上次使用的参数（字段级兜底，不抛错） */
 export function loadUiSettings(): UiSettings {
