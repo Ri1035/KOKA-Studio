@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent } from 'react'
+import { useRef } from 'react'
 import { ClipboardPaste, UploadCloud } from 'lucide-react'
 import type { ModeId } from '../core/types'
 import { acceptForMode, filterFilesForMode, formatChipsForMode } from '../utils/fileFilter'
@@ -16,7 +16,6 @@ const MODE_DESC: Partial<Record<ModeId, string>> = {
 }
 
 export function DropZone({ mode, onFiles, onReject }: Props) {
-  const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const formats = formatChipsForMode(mode)
 
@@ -26,17 +25,10 @@ export function DropZone({ mode, onFiles, onReject }: Props) {
     if (accepted.length > 0) onFiles(accepted)
   }
 
-  const handleDrop = (e: DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setDragging(false)
-    handleList(e.dataTransfer.files)
-  }
-
   return (
     <div className="stage-empty-wrap">
       <div
-        className={`dropzone${dragging ? ' dragging' : ''}`}
+        className="dropzone"
         role="button"
         tabIndex={0}
         onClick={() => inputRef.current?.click()}
@@ -46,12 +38,6 @@ export function DropZone({ mode, onFiles, onReject }: Props) {
             inputRef.current?.click()
           }
         }}
-        onDragOver={(e) => {
-          e.preventDefault()
-          setDragging(true)
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={handleDrop}
       >
         <div className="dropzone-icon">
           <UploadCloud size={28} />

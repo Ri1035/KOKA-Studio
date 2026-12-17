@@ -1,7 +1,7 @@
 {
   "name": "koka-studio",
   "private": true,
-  "appVersion": "v1.7",
+  "appVersion": "v1.8",
   "type": "module",
   "scripts": {
     "dev": "vite",
