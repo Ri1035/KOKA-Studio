@@ -10,7 +10,7 @@ export const DEFAULT_DPI = DPI_PRESETS[0]
 export const MAX_DPI = 65535
 
 /** 规范化用户输入的 DPI（JPEG APP0 为 uint16，上限 65535） */
-export function clampDpi(value: number, fallback = DEFAULT_DPI): number {
+export function clampDpi(value: number, fallback: number = DEFAULT_DPI): number {
   if (!Number.isFinite(value) || value <= 0) return fallback
   return Math.min(MAX_DPI, Math.max(1, Math.round(value)))
 }

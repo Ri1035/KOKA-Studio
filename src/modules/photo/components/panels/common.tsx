@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { FormatId } from '../../core/types'
 import { DPI_PRESETS, MAX_DPI, clampDpi, type UiSettings } from '../ui-settings'
 
@@ -60,6 +61,64 @@ export function QualitySlider({
   )
 }
 
+/** 支持自由清空与键入的 DPI 数值输入框（外部点预设时通过 base 校验立即同步，避免退格瞬间回弹 800） */
+export function DpiNumberInput({
+  value,
+  onChange,
+}: {
+  value: number
+  onChange: (next: number) => void
+}) {
+  const [draft, setDraft] = useState<{ base: number; text: string } | null>(null)
+  const display = draft && draft.base === value ? draft.text : String(value)
+
+  const commit = () => {
+    if (!draft || draft.base !== value) {
+      setDraft(null)
+      return
+    }
+    const trimmed = draft.text.trim()
+    const num = trimmed === '' ? Number.NaN : Number(trimmed)
+    const clamped = clampDpi(num, value)
+    setDraft(null)
+    if (clamped !== value) onChange(clamped)
+  }
+
+  return (
+    <input
+      className="glass-input"
+      type="number"
+      inputMode="numeric"
+      min={1}
+      max={MAX_DPI}
+      value={display}
+      onFocus={() => setDraft({ base: value, text: String(value) })}
+      onChange={(e) => {
+        const raw = e.target.value
+        if (raw.trim() === '') {
+          setDraft({ base: value, text: '' })
+          return
+        }
+        const n = Number(raw)
+        if (Number.isFinite(n) && n >= 1) {
+          const next = clampDpi(n, value)
+          setDraft({ base: next, text: raw })
+          if (next !== value) onChange(next)
+        } else {
+          setDraft({ base: value, text: raw })
+        }
+      }}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          commit()
+          e.currentTarget.blur()
+        }
+      }}
+    />
+  )
+}
+
 export function SizeInput({
   value,
   unit,
@@ -71,14 +130,52 @@ export function SizeInput({
   onValue: (v: number) => void
   onUnit: (u: 'KB' | 'MB') => void
 }) {
+  const [draft, setDraft] = useState<{ base: number; text: string } | null>(null)
+  const display = draft && draft.base === value ? draft.text : String(value)
+
+  const commit = () => {
+    if (!draft || draft.base !== value) {
+      setDraft(null)
+      return
+    }
+    const trimmed = draft.text.trim()
+    const n = trimmed === '' ? Number.NaN : Number(trimmed)
+    const next = Number.isFinite(n) && n >= 1 ? Math.round(n) : value
+    setDraft(null)
+    if (next !== value) onValue(next)
+  }
+
   return (
     <div className="input-row">
       <input
         className="glass-input"
         type="number"
+        inputMode="numeric"
         min={1}
-        value={value}
-        onChange={(e) => onValue(Math.max(1, Number(e.target.value) || 1))}
+        value={display}
+        onFocus={() => setDraft({ base: value, text: String(value) })}
+        onChange={(e) => {
+          const raw = e.target.value
+          if (raw.trim() === '') {
+            setDraft({ base: value, text: '' })
+            return
+          }
+          const n = Number(raw)
+          if (Number.isFinite(n) && n >= 1) {
+            const next = Math.round(n)
+            setDraft({ base: next, text: raw })
+            if (next !== value) onValue(next)
+          } else {
+            setDraft({ base: value, text: raw })
+          }
+        }}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            commit()
+            e.currentTarget.blur()
+          }
+        }}
       />
       <select
         className="glass-select"
@@ -131,14 +228,7 @@ export function DpiOption({ settings, onChange }: PanelProps) {
       {settings.dpiEnabled && (
         <div className="input-row">
           <DpiPresetChips dpi={settings.dpi} onSelect={(dpi) => onChange({ dpi })} />
-          <input
-            className="glass-input"
-            type="number"
-            min={1}
-            max={MAX_DPI}
-            value={settings.dpi}
-            onChange={(e) => onChange({ dpi: clampDpi(Number(e.target.value)) })}
-          />
+          <DpiNumberInput value={settings.dpi} onChange={(dpi) => onChange({ dpi })} />
           <span className="input-suffix">DPI（仅 JPG/PNG 生效）</span>
         </div>
       )}

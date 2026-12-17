@@ -1,13 +1,13 @@
-import { useRef, type PointerEvent as ReactPointerEvent } from 'react'
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { PanelProps } from './common'
 
-const RATIOS: { id: 'free' | '1:1' | '4:3' | '3:4' | '16:9' | '9:16'; label: string; w: number; h: number }[] = [
+const RATIOS: { id: 'free' | '1:1' | '4:3' | '3:4' | '16:9' | '9:16'; label: string; w: number; h: number; aspect?: number }[] = [
   { id: 'free', label: '自由', w: 80, h: 80 },
-  { id: '1:1', label: '1:1 方形', w: 70, h: 70 },
-  { id: '4:3', label: '4:3 横版', w: 80, h: 60 },
-  { id: '3:4', label: '3:4 竖版', w: 60, h: 80 },
-  { id: '16:9', label: '16:9 宽屏', w: 90, h: 50 },
-  { id: '9:16', label: '9:16 手机', w: 50, h: 90 },
+  { id: '1:1', label: '1:1 方形', w: 70, h: 70, aspect: 1 },
+  { id: '4:3', label: '4:3 横版', w: 80, h: 60, aspect: 4 / 3 },
+  { id: '3:4', label: '3:4 竖版', w: 60, h: 80, aspect: 3 / 4 },
+  { id: '16:9', label: '16:9 宽屏', w: 90, h: 50, aspect: 16 / 9 },
+  { id: '9:16', label: '9:16 手机', w: 50, h: 90, aspect: 9 / 16 },
 ]
 
 function Slider({
@@ -53,6 +53,7 @@ export function ClipPanel({
   previewSrc,
 }: PanelProps & { previewSrc?: string | null }) {
   const stageRef = useRef<HTMLDivElement>(null)
+  const [imgAspect, setImgAspect] = useState<number | null>(null)
   const dragRef = useRef<{
     startX: number
     startY: number
@@ -66,12 +67,25 @@ export function ClipPanel({
   const pickRatio = (id: (typeof RATIOS)[number]['id']) => {
     const r = RATIOS.find((x) => x.id === id)
     if (!r) return
+    let nextW = r.w
+    let nextH = r.h
+    // 若已加载预览图，按真实像素宽高比换算百分比，确保 1:1/4:3/16:9 裁出精确比例
+    if (r.aspect && imgAspect && imgAspect > 0) {
+      const targetOverImg = r.aspect / imgAspect
+      if (targetOverImg >= 1) {
+        nextW = 86
+        nextH = Math.max(10, Math.min(100, Math.round(nextW / targetOverImg)))
+      } else {
+        nextH = 86
+        nextW = Math.max(10, Math.min(100, Math.round(nextH * targetOverImg)))
+      }
+    }
     onChange({
       clipRatio: id,
-      clipW: r.w,
-      clipH: r.h,
-      clipX: Math.min(settings.clipX, 100 - r.w),
-      clipY: Math.min(settings.clipY, 100 - r.h),
+      clipW: nextW,
+      clipH: nextH,
+      clipX: Math.round((100 - nextW) / 2),
+      clipY: Math.round((100 - nextH) / 2),
     })
   }
 
@@ -109,7 +123,17 @@ export function ClipPanel({
         <div className="clip-preview-wrap">
           <span className="field-label">可视化选区预览（可拖拽框选位置）</span>
           <div ref={stageRef} className="clip-preview-stage">
-            <img src={previewSrc} alt="裁剪预览" draggable={false} />
+            <img
+              src={previewSrc}
+              alt="裁剪预览"
+              draggable={false}
+              onLoad={(e) => {
+                const { naturalWidth, naturalHeight } = e.currentTarget
+                if (naturalWidth > 0 && naturalHeight > 0) {
+                  setImgAspect(naturalWidth / naturalHeight)
+                }
+              }}
+            />
             <div
               className="clip-box"
               style={{
@@ -152,7 +176,9 @@ export function ClipPanel({
         min={10}
         max={100}
         suffix="%"
-        onChange={(clipW) => onChange({ clipW, clipRatio: 'free' })}
+        onChange={(clipW) =>
+          onChange({ clipW, clipX: Math.min(settings.clipX, 100 - clipW), clipRatio: 'free' })
+        }
       />
       <Slider
         label="裁剪高度"
@@ -160,7 +186,9 @@ export function ClipPanel({
         min={10}
         max={100}
         suffix="%"
-        onChange={(clipH) => onChange({ clipH, clipRatio: 'free' })}
+        onChange={(clipH) =>
+          onChange({ clipH, clipY: Math.min(settings.clipY, 100 - clipH), clipRatio: 'free' })
+        }
       />
       <Slider
         label="水平位置"

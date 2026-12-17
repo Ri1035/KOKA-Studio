@@ -46,9 +46,9 @@ export async function compressGifToTarget(input: Uint8Array, targetBytes: number
       if (!smallest || buf.byteLength < smallest.byteLength) smallest = buf
       if (buf.byteLength <= targetBytes) {
         best = buf
-        lo = mid + 1 // 达标则尝试更小 lossy 保留画质
+        hi = mid - 1 // 达标则降低 lossy 保留更高画质（lossy 越小画质越高、体积越大）
       } else {
-        hi = mid - 1
+        lo = mid + 1 // 超标则增大 lossy 进一步压缩体积
       }
     }
     if (best) return { data: best, reached: true }

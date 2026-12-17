@@ -1,7 +1,7 @@
 {
   "name": "koka-studio",
   "private": true,
-  "appVersion": "v1.4",
+  "appVersion": "v1.5",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,7 @@
     "test": "vitest run",
     "lint": "oxlint",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name=photo-toolkit --branch=main"
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=kokastudio --branch=main"
   },
   "dependencies": {
     "@ffmpeg/core": "^0.12.10",

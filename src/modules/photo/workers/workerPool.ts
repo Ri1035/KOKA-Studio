@@ -1,3 +1,4 @@
+import { detectFormat, isHeicFile } from '../core/format'
 import type { ProcessMeta, TaskSpec, WorkerRequest, WorkerResponse } from '../core/types'
 
 export interface PoolResult {
@@ -139,6 +140,16 @@ export async function runTask(
 
   if (spec.mode === 'remove-bg') {
     return runRemoveBgSerial(file, spec, onProgress)
+  }
+
+  // gifsicle-wasm-browser 内部自带独立 Blob Worker 且依赖全局 Element，heic-to 依赖 DOM，
+  // 二者不可在 pipeline.worker 中执行，直接走主线程按需管线
+  const inputFmt = detectFormat(file.name, file.type)
+  if (spec.mode === 'gif' || inputFmt === 'gif' || isHeicFile(file.name, file.type)) {
+    const { processImage } = await import('../core/pipeline')
+    const buffer = await file.arrayBuffer()
+    const out = await processImage(buffer, file.name, file.type, spec)
+    return { blob: new Blob([out.buffer], { type: out.mime }), meta: out.meta }
   }
 
   const list = getWorkers()

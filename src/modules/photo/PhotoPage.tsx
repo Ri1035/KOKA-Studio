@@ -51,6 +51,7 @@ export default function PhotoPage() {
   const [settings, setSettings] = useState<UiSettings>(loadUiSettings)
   const [notice, setNotice] = useState('')
   const [zipPercent, setZipPercent] = useState<number | null>(null)
+  const [lastRunSpecKey, setLastRunSpecKey] = useState('')
 
   const { tasks, running, addFiles, removeTask, clearAll, startAll } = useTaskStore()
   const consumePhotoFiles = useWorkbenchTransfer((s) => s.consumePhotoFiles)
@@ -73,7 +74,10 @@ export default function PhotoPage() {
       return next
     })
 
+  const currentSpec = buildSpec(mode, settings)
+  const currentSpecKey = JSON.stringify(currentSpec)
   const doneTasks = tasks.filter((t) => t.status === 'done' && t.result)
+  const specDirty = doneTasks.length > 0 && lastRunSpecKey !== '' && lastRunSpecKey !== currentSpecKey
   const totalIn = tasks.reduce((acc, t) => acc + t.size, 0)
   const totalOut = doneTasks.reduce((acc, t) => acc + (t.result?.size ?? 0), 0)
 
@@ -83,7 +87,11 @@ export default function PhotoPage() {
     else if (added > 0) setNotice('')
   }
 
-  const handleStart = () => startAll(buildSpec(mode, settings))
+  const handleStart = () => {
+    setNotice('')
+    setLastRunSpecKey(currentSpecKey)
+    void startAll(currentSpec)
+  }
 
   const handleZip = async () => {
     if (doneTasks.length === 0) return
@@ -154,7 +162,7 @@ export default function PhotoPage() {
             <div className="batch-actions">
               <button type="button" className="glossy-btn" disabled={running} onClick={handleStart}>
                 <Play size={14} />
-                {running ? '处理中…' : '开始处理'}
+                {running ? '处理中…' : specDirty ? '重新处理' : '开始处理'}
               </button>
               <button
                 type="button"
@@ -176,6 +184,12 @@ export default function PhotoPage() {
               </button>
             </div>
           </div>
+        )}
+
+        {!STANDALONE_MODES.has(mode) && specDirty && !running && (
+          <p className="task-note" style={{ marginTop: -6, marginBottom: 12 }}>
+            <AlertTriangle size={14} /> 参数或功能模式已变更，请点击「重新处理」应用最新设置，避免误下载旧结果
+          </p>
         )}
 
         {!STANDALONE_MODES.has(mode) && <TaskList tasks={tasks} onRemove={removeTask} />}

@@ -1,5 +1,4 @@
-import { MAX_DPI, clampDpi } from '../ui-settings'
-import { DpiPresetChips, type PanelProps } from './common'
+import { DpiNumberInput, DpiPresetChips, type PanelProps } from './common'
 
 /** 修改 DPI（无损字节补丁，不重压缩） */
 export function DpiPanel({ settings, onChange }: PanelProps) {
@@ -12,18 +11,11 @@ export function DpiPanel({ settings, onChange }: PanelProps) {
       <div className="field">
         <span className="field-label">自定义 DPI</span>
         <div className="input-row">
-          <input
-            className="glass-input"
-            type="number"
-            min={1}
-            max={MAX_DPI}
-            value={settings.dpi}
-            onChange={(e) => onChange({ dpi: clampDpi(Number(e.target.value)) })}
-          />
+          <DpiNumberInput value={settings.dpi} onChange={(dpi) => onChange({ dpi })} />
           <span className="input-suffix">DPI</span>
         </div>
         <span className="field-note">
-          仅支持 JPG / PNG；直接修改文件元数据，不重新压缩、零画质损失
+          仅支持 JPG / PNG；同步写入 pHYs / JFIF / EXIF / Photoshop APP13 / XMP 元数据，兼容 Windows、Photoshop 与 CorelDRAW，不重压缩、零画质损失
         </span>
       </div>
     </div>

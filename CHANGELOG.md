@@ -2,6 +2,15 @@
 
 版本号遵循两段式逢 10 进 1 规范（`v1.0` → `v1.1` → … → `v1.9` → `v2.0`）。
 
+## v1.5
+
+- **全面修复「修改 DPI」跨软件失效与截断问题**：
+  - **PNG 截断精度修复（`dpi-png.ts`）**：`pHYs` 每米像素数改用 `Math.ceil(dpi / 0.0254)`，数学保证对任意整数 DPI（如 `300 / 800 / 801 / 1440`）无论下游软件按 `floor`、整型截断还是 `round` 读取均严格精确，不再出现 `801 → 800` 或 `800 → 799` 的掉值现象；
+  - **全元数据块同步写入（`dpi-meta.ts` / `dpi-png.ts` / `dpi-jpeg.ts`）**：PNG 同步更新 `pHYs`（自动清理 `IDAT` 后非法残余重复块）、`eXIf`（TIFF IFD0 `II`/`MM`）与 `iTXt`/`tEXt` XMP；JPEG 同步更新 `JFIF APP0`、`EXIF APP1`（自研无损二进制 TIFF 补丁器，缺 EXIF 时自动补齐且零破坏 MakerNotes）、**Photoshop `APP13`（`8BIM 0x03ED ResolutionInfo`）**与 `XMP APP1`，彻底解决 Photoshop / CorelDRAW / 印刷 RIP 读取旧 DPI 导致修改无效的问题；
+  - **魔数识别与输入体验修复**：`dpiFast.ts` 优先按文件头魔数识别 JPG/PNG（不再被改错扩展名拦截）；`DpiNumberInput` 与 `SizeInput` 支持自由清空键入，不再退格瞬间弹回 `800`；修改参数或切换功能后显示过期提示并切换为「重新处理」，防止误下载旧结果。
+- **修复「GIF 压缩」Worker 崩溃与指定大小二分反转**：将依赖全局 `Element` / DOM 的 `gifsicle-wasm-browser` 与 `heic-to` 迁出 `pipeline.worker` 改为安全主线程调度（`gifsicle` 自带独立后台 Worker），并修正 `compressGifToTarget` 中 `--lossy` 的 `lo/hi` 反向二分缺陷。
+- **修复「图片裁剪」像素比例失真与部署配置**：`ClipPanel` 比例预设按原图真实像素宽高比换算裁剪百分比并自动收敛坐标；修正 `package.json` 的 Cloudflare Pages 部署项目名为 `kokastudio`。
+
 ## v1.4
 
 - **Shiki 语法高亮按需精简重构**：将「代码转图片」改用 `shiki/core` + JavaScript 正则引擎及 20 种内置语言/6 套主题按需加载，减少 268 个冗余编译模块并免除 `onig.wasm` 运行时体积。
