@@ -46,7 +46,7 @@
   flex: 1;
   position: relative;
   overflow: hidden;
-  background: #ececef;
+  background: #eff1f5;
 }
 
 .eraser-canvas {
@@ -69,26 +69,129 @@
 }
 
 .eraser-empty-card {
-  max-width: 440px;
-  padding: 28px 32px;
+  width: 100%;
+  max-width: 500px;
+  padding: 36px 28px;
   border-radius: var(--ks-radius-xl);
   background: var(--ks-bg-elevated);
-  border: 1px solid var(--ks-border);
+  border: 1.5px dashed rgba(0, 113, 227, 0.34);
   box-shadow: var(--ks-shadow-sm);
   pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.eraser-empty-card:hover {
+  border-color: var(--ks-accent);
+  background: #f8fbff;
+  box-shadow: 0 8px 28px rgba(0, 113, 227, 0.1);
+}
+
+.eraser-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--ks-accent-soft);
+  border: 1px solid rgba(0, 113, 227, 0.14);
+  color: var(--ks-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
 }
 
 .eraser-empty-title {
-  margin: 0 0 8px;
-  font-size: 17px;
+  margin: 0;
+  font-size: 16.5px;
   font-weight: 700;
   color: var(--ks-text);
 }
 
 .eraser-empty-hint {
-  margin: 0 0 16px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ks-text-secondary);
+}
+
+.eraser-empty-formats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.eraser-empty-formats span {
+  padding: 2px 9px;
+  border-radius: var(--ks-radius-pill);
+  background: var(--ks-bg-subtle);
+  border: 1px solid var(--ks-border);
+  font-size: 11px;
+  font-weight: 600;
+  color: #48484a;
+}
+
+.eraser-empty-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 6px 12px;
+  margin-bottom: 6px;
+  border-radius: var(--ks-radius-pill);
+  background: #f5f7fa;
+  font-size: 11.5px;
+  color: var(--ks-text-secondary);
+}
+
+.eraser-meta-pill {
+  padding: 4px 10px;
+  border-radius: var(--ks-radius-pill);
+  background: var(--ks-bg-subtle);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ks-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.eraser-global-drop {
+  position: fixed;
+  inset: 14px;
+  z-index: 60;
+  border-radius: var(--ks-radius-xl);
+  border: 2px dashed var(--ks-accent);
+  background: rgba(235, 245, 255, 0.88);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.eraser-global-drop-card {
+  padding: 26px 34px;
+  border-radius: var(--ks-radius-lg);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: var(--ks-shadow-md);
+  color: var(--ks-accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.eraser-global-drop-card strong {
+  font-size: 15.5px;
+  color: var(--ks-text);
+}
+
+.eraser-global-drop-card span {
   font-size: 12.5px;
-  line-height: 1.7;
   color: var(--ks-text-secondary);
 }
 
@@ -167,13 +270,46 @@
 }
 
 .eraser-sidebar {
-  width: 300px;
+  width: 316px;
   flex: 0 0 auto;
   background: var(--ks-bg-elevated);
   border-left: 1px solid var(--ks-border);
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.eraser-sidebar-scroll {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.eraser-sec-tips {
+  border-bottom: none;
+}
+
+.eraser-sidebar-footer {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--ks-border);
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.eraser-cta-btn {
+  width: 100%;
+  border-radius: 10px;
+  height: 38px;
+}
+
+.eraser-handoff-row {
+  display: flex;
+  gap: 6px;
 }
 
 .eraser-sec {
@@ -183,9 +319,9 @@
 
 .eraser-sec-title {
   margin: 0 0 10px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--ks-text-secondary);
+  color: #2c2c2e;
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { LayoutGrid, Library, RotateCcw, Rows3, SlidersHorizontal, Type } from 'lucide-react'
+import { Download, LayoutGrid, Library, Loader2, RotateCcw, Rows3, SlidersHorizontal, Type, UploadCloud } from 'lucide-react'
+import { useGlobalFileDrop } from '../../shared/useGlobalFileDrop'
 import { useWorkbenchTransfer } from '../../shared/workbenchTransfer'
 import { useI18n } from './i18n'
 import { useCollage } from './hooks/useCollage'
@@ -15,9 +16,11 @@ import { AssetPanel } from './components/AssetPanel'
 import { WatermarkPanel } from './components/WatermarkPanel'
 import { LongStage } from './components/LongStage'
 import { LongCollagePanel } from './components/LongCollagePanel'
-import { buildFilename, downloadBlob, renderToBlob, supportsWebp } from './lib/export'
+import { buildFilename, downloadBlob, FORMAT_LABEL, renderToBlob, supportsWebp } from './lib/export'
 import { exportLongImage } from './lib/longCollage'
+import { computeExportSize } from './lib/render'
 import { ACCEPT_ATTR } from './lib/image'
+import type { ExportFormat } from './types'
 import './collage.css'
 
 type Tab = 'long' | 'layout' | 'style' | 'text' | 'assets'
@@ -85,22 +88,32 @@ export default function CollagePage() {
 
   const handleDropped = useCallback(
     async (files: FileList | File[]) => {
-      await store.addFiles(files)
+      if (tab === 'long') {
+        await longStore.addFiles(files)
+      } else {
+        await store.addFiles(files)
+      }
     },
-    [store],
+    [longStore, store, tab],
   )
+
+  const { dragging: globalDragging, dismiss: dismissDrop } = useGlobalFileDrop({
+    onDropFiles: (files) => {
+      void handleDropped(files)
+    },
+  })
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const items = e.clipboardData?.files
       if (items && items.length > 0) {
         e.preventDefault()
-        void store.addFiles(items)
+        void handleDropped(items)
       }
     }
     window.addEventListener('paste', onPaste)
     return () => window.removeEventListener('paste', onPaste)
-  }, [store])
+  }, [handleDropped])
 
   const handleExport = useCallback(async () => {
     if (store.filledCount === 0) return
@@ -201,6 +214,8 @@ export default function CollagePage() {
     [store],
   )
 
+  const exportSize = computeExportSize(store.scene, store.exportOptions)
+
   return (
     <div className="collage-scope">
       <div className="app">
@@ -279,6 +294,41 @@ export default function CollagePage() {
                 />
               )}
             </div>
+
+            {tab !== 'long' && (
+              <div className="collage-sidebar-footer">
+                <div className="collage-export-meta">
+                  <span className="collage-export-dim">
+                    {exportSize.width} × {exportSize.height} px
+                  </span>
+                  <div className="collage-format-pills" role="group" aria-label={t('exportFormat')}>
+                    {(['png', 'jpeg', 'webp'] as ExportFormat[]).map((fmt) => (
+                      <button
+                        key={fmt}
+                        type="button"
+                        className={`collage-fmt-pill${store.exportOptions.format === fmt ? ' is-active' : ''}`}
+                        onClick={() => store.setExportOptions({ format: fmt })}
+                      >
+                        {FORMAT_LABEL[fmt]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-lg"
+                  disabled={busy || store.filledCount === 0}
+                  onClick={() => void handleExport()}
+                >
+                  {busy ? <Loader2 size={15} className="spin" /> : <Download size={15} />}
+                  {busy
+                    ? t('downloading')
+                    : store.filledCount === 0
+                      ? '请先添加图片'
+                      : `导出拼图 (${store.filledCount}/${store.slots.length})`}
+                </button>
+              </div>
+            )}
           </aside>
 
           <main className="stage">
@@ -307,6 +357,16 @@ export default function CollagePage() {
           hidden
           onChange={handleInputChange}
         />
+
+        {globalDragging && (
+          <div className="collage-drop-overlay" onClick={dismissDrop} aria-hidden="true">
+            <div className="collage-drop-card">
+              <UploadCloud size={32} />
+              <strong>{tab === 'long' ? '松手即可添加到长拼图' : '松手即可导入到拼图画布'}</strong>
+              <span>支持多选批量导入 · 本地浏览器合成不上传</span>
+            </div>
+          </div>
+        )}
 
         {visibleToast && <div className="toast">{visibleToast}</div>}
       </div>

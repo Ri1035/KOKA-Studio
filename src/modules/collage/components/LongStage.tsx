@@ -36,7 +36,7 @@ interface TextDrag {
  */
 export function LongStage({ store, selectedTextId, onSelectText }: Props) {
   const { t } = useI18n()
-  const { scene, layout, addFiles, setViewY, updateText, texts } = store
+  const { scene, layout, setViewY, updateText, texts } = store
   const scrollerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   // 离屏基础层缓存：背景/棋盘格 + 图片堆叠 + 标题（静态，仅在这些变化或容器尺寸变化时重画）。
@@ -54,7 +54,6 @@ export function LongStage({ store, selectedTextId, onSelectText }: Props) {
   const textDragRaf = useRef<number | null>(null)
   const pendingTextMove = useRef<{ id: string; x: number; y: number } | null>(null)
   const [boxW, setBoxW] = useState(0)
-  const [isDropping, setIsDropping] = useState(false)
 
   // 预览绘制尺寸：以设计宽度为准，过低时放大填满可用宽度，高度封顶
   const drawSize = useMemo(() => {
@@ -273,44 +272,31 @@ export function LongStage({ store, selectedTextId, onSelectText }: Props) {
     [updateText],
   )
 
-  const onDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault()
-      setIsDropping(false)
-      if (e.dataTransfer.files.length > 0) void addFiles(e.dataTransfer.files)
-    },
-    [addFiles],
-  )
-
   if (scene.photos.length === 0) {
     return (
-      <div
-        ref={scrollerRef}
-        className="stage long-stage"
-        onDragOver={(e) => { e.preventDefault(); setIsDropping(true) }}
-        onDragLeave={() => setIsDropping(false)}
-        onDrop={onDrop}
-      >
-        <div className="stage-empty">
-          <button type="button" className="btn btn-primary btn-lg stage-empty-btn" onClick={() => document.getElementById('long-file')?.click()}>
-            <ImagePlus size={18} />
+      <div ref={scrollerRef} className="stage long-stage">
+        <div className="long-empty-card">
+          <div className="long-empty-icon">
+            <ImagePlus size={26} />
+          </div>
+          <h3>长拼图 · 无缝拼接与交叉渐变</h3>
+          <p>支持批量拖入多张图片、按顺序纵向拼接并自由叠加文字与切片导出</p>
+          <button
+            type="button"
+            className="btn btn-primary stage-empty-btn"
+            onClick={() => document.getElementById('long-file')?.click()}
+          >
+            <ImagePlus size={16} />
             {t('longUpload')}
           </button>
-          <p className="stage-empty-hint">{t('dragHint')}</p>
+          <span className="long-empty-sub">支持全页任意处拖放，或按 Ctrl+V 直接粘贴图片</span>
         </div>
       </div>
     )
   }
 
   return (
-    <div
-      ref={scrollerRef}
-      className={`stage long-stage${isDropping ? ' is-dropping' : ''}`}
-      onScroll={handleScroll}
-      onDragOver={(e) => { e.preventDefault(); setIsDropping(true) }}
-      onDragLeave={() => setIsDropping(false)}
-      onDrop={onDrop}
-    >
+    <div ref={scrollerRef} className="stage long-stage" onScroll={handleScroll}>
       <canvas
         ref={canvasRef}
         className="long-preview"

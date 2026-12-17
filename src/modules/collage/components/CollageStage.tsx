@@ -24,7 +24,7 @@ interface Props {
   store: CollageStore
   /** 打开系统文件选择器；传入索引表示替换该位置的图片 */
   onPickFiles: (replaceIndex?: number) => void
-  onFilesDropped: (files: FileList | File[]) => void
+  onFilesDropped?: (files: FileList | File[]) => void
   /** 当前选中的文字图层 id（用于高亮与拖拽） */
   selectedTextId: string | null
   onSelectText: (id: string | null) => void
@@ -86,7 +86,7 @@ function computePanGeometry(
   }
 }
 
-export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextId, onSelectText }: Props) {
+export function CollageStage({ store, onPickFiles, selectedTextId, onSelectText }: Props) {
   const { t } = useI18n()
   const { scene, slots, updateTransform, resetTransform, removePhoto, swapSlots, texts, updateText, removeText, overlays, updateOverlay, removeOverlay } =
     store
@@ -103,7 +103,6 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [zoomHint, setZoomHint] = useState<string | null>(null)
-  const [isDropping, setIsDropping] = useState(false)
   const [borderPopupIndex, setBorderPopupIndex] = useState<number | null>(null)
   const [framePopupIndex, setFramePopupIndex] = useState<number | null>(null)
   const [selectedOverlayId, setSelectedOverlayId] = useState<string | null>(null)
@@ -755,19 +754,6 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
     <div
       className="stage-canvas"
       ref={containerRef}
-      onDragOver={(e) => {
-        e.preventDefault()
-        setIsDropping(true)
-      }}
-      onDragLeave={(e) => {
-        if (e.currentTarget.contains(e.relatedTarget as Node)) return
-        setIsDropping(false)
-      }}
-      onDrop={(e) => {
-        e.preventDefault()
-        setIsDropping(false)
-        if (e.dataTransfer?.files?.length) onFilesDropped(e.dataTransfer.files)
-      }}
     >
       {/* 移出判定放在外层：工具栏是 canvas 的兄弟节点，
           但这里不能立即清空 hoverIndex —— 鼠标从图片移向工具栏时
@@ -1269,15 +1255,14 @@ export function CollageStage({ store, onPickFiles, onFilesDropped, selectedTextI
       </div>
 
       {store.filledCount === 0 && (
-        <div className="stage-empty">
-          <button type="button" className="btn btn-primary btn-lg stage-empty-btn" onClick={() => onPickFiles()} aria-label={t('addPhotos')}>
-            <Upload size={16} />
+        <div className="stage-empty-dock">
+          <button type="button" className="btn btn-primary stage-empty-btn" onClick={() => onPickFiles()} aria-label={t('addPhotos')}>
+            <Upload size={15} />
             {t('addPhotos')}
           </button>
-          <div className="stage-empty-hint">{t('emptyStateHint')}</div>
+          <span className="stage-empty-hint">点击上方任意格子，或直接拖入 / Ctrl+V 粘贴多张图片</span>
         </div>
       )}
-      {isDropping && <div className="drop-mask">{t('dragHint')}</div>}
     </div>
   )
 }

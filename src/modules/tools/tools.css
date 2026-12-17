@@ -1,41 +1,44 @@
+/* ═══════════════════════════════════════════════════════════════
+   KOKA Studio · 开发工具桌面级双栏工作台
+   ═══════════════════════════════════════════════════════════════ */
+
 .tools-scope {
   width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 28px 20px 56px;
-}
-
-.tools-hero {
+  height: calc(100dvh - var(--ks-topbar-h));
+  min-height: 540px;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-
-.tools-hero-title {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ks-bg);
   color: var(--ks-text);
 }
 
-.tools-hero-sub {
-  margin: 4px 0 0;
-  font-size: 13.5px;
-  color: var(--ks-text-secondary);
+.tools-workbench {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
 }
 
-.tools-search-wrap {
+/* ── 左侧可搜索分组导航 ── */
+.tools-sidebar {
+  background: var(--ks-bg-elevated);
+  border-right: 1px solid var(--ks-border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tools-sidebar-search {
   position: relative;
-  width: min(280px, 100%);
+  padding: 12px 10px 10px;
+  border-bottom: 1px solid var(--ks-border);
+  flex-shrink: 0;
 }
 
 .tools-search-icon {
   position: absolute;
-  left: 11px;
+  left: 20px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--ks-text-tertiary);
@@ -43,71 +46,147 @@
 }
 
 .tools-search-input {
-  padding-left: 34px !important;
-  border-radius: var(--ks-radius-pill) !important;
-}
-
-.tools-cat-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 22px;
-}
-
-.tools-sections {
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-}
-
-.tools-sec-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.tools-sec-head h2 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
+  width: 100%;
+  height: 32px;
+  padding: 0 28px 0 30px;
+  border-radius: 9px;
+  border: 1px solid var(--ks-border);
+  background: var(--ks-bg-subtle);
   color: var(--ks-text);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.tools-sec-head span {
-  font-size: 12px;
+.tools-search-input:focus {
+  background: var(--ks-bg-elevated);
+  border-color: var(--ks-accent);
+  box-shadow: 0 0 0 3px var(--ks-accent-ring);
+}
+
+.tools-search-clear {
+  position: absolute;
+  right: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--ks-text-tertiary);
 }
 
-.tools-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
+.tools-search-clear:hover {
+  background: var(--ks-bg-muted);
+  color: var(--ks-text);
 }
 
-.tools-card {
+.tools-sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 10px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scrollbar-width: thin;
+}
+
+.tools-sidebar-empty {
+  margin: 24px 8px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ks-text-tertiary);
+}
+
+.tools-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tools-nav-group-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ks-text-tertiary);
+  padding: 2px 10px 4px;
+}
+
+.tools-nav-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tools-nav-item {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #3a3a3c;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.tools-nav-icon {
+  flex-shrink: 0;
+  color: var(--ks-text-tertiary);
+  transition: color 0.14s ease;
+}
+
+.tools-nav-item:hover {
+  background: var(--ks-bg-subtle);
+  color: var(--ks-text);
+}
+
+.tools-nav-item:hover .tools-nav-icon {
+  color: #3a3a3c;
+}
+
+.tools-nav-item.active {
+  background: var(--ks-accent-soft);
+  color: var(--ks-accent);
+  font-weight: 600;
+}
+
+.tools-nav-item.active .tools-nav-icon {
+  color: var(--ks-accent);
+}
+
+/* ── 右侧工具主画布 ── */
+.tools-main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #eff1f5;
+}
+
+.tools-main-header {
+  padding: 12px 22px;
+  background: var(--ks-bg-elevated);
+  border-bottom: 1px solid var(--ks-border);
+  flex-shrink: 0;
+}
+
+.tools-main-title-wrap {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  border-radius: var(--ks-radius-lg);
-  background: var(--ks-bg-elevated);
-  border: 1px solid var(--ks-border);
-  box-shadow: var(--ks-shadow-xs);
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-}
-
-.tools-card:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--ks-shadow-md);
-  border-color: var(--ks-border-strong);
 }
 
 .tools-icon-box {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   flex: none;
-  border-radius: 11px;
+  border-radius: 10px;
   background: var(--ks-accent-soft);
   color: var(--ks-accent);
   display: inline-flex;
@@ -115,70 +194,56 @@
   justify-content: center;
 }
 
-.tools-card-body {
-  min-width: 0;
-  flex: 1;
-}
-
-.tools-card-title {
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--ks-text);
-}
-
-.tools-card-desc {
-  margin-top: 2px;
-  font-size: 12.5px;
-  color: var(--ks-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tools-card-arrow {
-  color: var(--ks-text-tertiary);
-  flex: none;
-}
-
-.tools-detail-head {
-  margin-bottom: 18px;
-}
-
-.tools-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ks-text-secondary);
-}
-
-.tools-back-link:hover {
-  color: var(--ks-accent);
-}
-
-.tools-detail-title-row {
+.tools-main-title-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 12px;
+  gap: 8px;
 }
 
-.tools-detail-title {
+.tools-main-title {
   margin: 0;
-  font-size: 21px;
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--ks-text);
 }
 
-.tools-detail-desc {
-  margin: 2px 0 0;
-  font-size: 13px;
+.tools-main-cat {
+  padding: 2px 8px;
+  border-radius: var(--ks-radius-pill);
+  background: var(--ks-bg-subtle);
   color: var(--ks-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tools-main-desc {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--ks-text-secondary);
+}
+
+.tools-main-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 22px 28px;
 }
 
 .tools-detail-card {
-  padding: 22px 24px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 22px;
+}
+
+.tools-not-found {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--ks-text-secondary);
 }
 
 /* 迁移工具内部的按钮与表单柔和适配苹果风 */
@@ -284,10 +349,52 @@
   margin: 1.2em 0;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   .tools-scope {
-    padding: 18px 12px 40px;
+    height: auto;
+    min-height: calc(100dvh - var(--ks-topbar-h));
+    overflow: visible;
   }
+
+  .tools-workbench {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tools-sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--ks-border);
+  }
+
+  .tools-sidebar-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px 10px;
+    gap: 10px;
+  }
+
+  .tools-nav-group {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .tools-nav-items {
+    flex-direction: row;
+  }
+
+  .tools-nav-item {
+    width: auto;
+    white-space: nowrap;
+    height: 30px;
+  }
+
+  .tools-main-scroll {
+    overflow: visible;
+    padding: 14px 12px 28px;
+  }
+
   .tools-detail-card {
     padding: 16px;
   }

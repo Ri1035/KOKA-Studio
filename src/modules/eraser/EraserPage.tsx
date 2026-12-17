@@ -3,7 +3,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type DragEvent,
   type PointerEvent as ReactPointerEvent,
   type WheelEvent as ReactWheelEvent,
 } from 'react'
@@ -16,17 +15,20 @@ import {
   FolderOpen,
   ImagePlus,
   LayoutGrid,
+  Maximize2,
   Redo2,
   Send,
   Sparkles,
   Undo2,
   Upload,
+  UploadCloud,
 } from 'lucide-react'
 import {
   createSharedAssetFromFile,
   listSharedAssets,
   removeSharedAsset,
 } from '../../shared/assetStore'
+import { useGlobalFileDrop } from '../../shared/useGlobalFileDrop'
 import { useWorkbenchTransfer } from '../../shared/workbenchTransfer'
 import type { AssetItem } from '../collage/types'
 import { ModelModal } from './components/ModelModal'
@@ -128,7 +130,6 @@ export default function EraserPage() {
   const [infoText, setInfoText] = useState('未载入图片')
   const [busyText, setBusyText] = useState<string | null>(null)
   const [busyProgress, setBusyProgress] = useState(0)
-  const [isDropping, setIsDropping] = useState(false)
   const [modelOpen, setModelOpen] = useState(false)
   const [modelCached, setModelCached] = useState(false)
   const [cursorStyle, setCursorStyle] = useState('crosshair')
@@ -966,12 +967,18 @@ export default function EraserPage() {
     }
   }
 
-  const handleDropStage = (e: DragEvent) => {
-    e.preventDefault()
-    setIsDropping(false)
-    const f = e.dataTransfer.files?.[0]
-    if (f) void loadFile(f)
-  }
+  const handleDropFiles = useCallback(
+    (files: FileList) => {
+      const f = files[0]
+      if (f) void loadFile(f)
+    },
+    [loadFile],
+  )
+
+  const { dragging: isDropping, dismiss: dismissDrop } = useGlobalFileDrop({
+    enabled: !modelOpen,
+    onDropFiles: handleDropFiles,
+  })
 
   const totalArea = rects.reduce((acc, r) => acc + r.w * r.h, 0)
   const estSec =
@@ -983,10 +990,10 @@ export default function EraserPage() {
         <div className="eraser-toolbar-group">
           <button
             type="button"
-            className="apple-btn apple-btn-primary apple-btn-sm"
+            className="apple-btn apple-btn-secondary apple-btn-sm"
             onClick={() => fileInputRef.current?.click()}
           >
-            <Upload size={14} /> 打开图片
+            <Upload size={14} /> {docDims ? '更换图片' : '打开图片'}
           </button>
           <button
             type="button"
@@ -1025,67 +1032,34 @@ export default function EraserPage() {
           >
             <Eye size={14} /> 按住对比原图
           </button>
-          <button
-            type="button"
-            className="apple-btn apple-btn-ghost apple-btn-sm"
-            onClick={() => setModelOpen(true)}
-          >
-            <Cpu size={14} /> AI 模型{modelCached ? '（已缓存）' : ''}
-          </button>
+          {docDims && (
+            <button
+              type="button"
+              className="apple-btn apple-btn-ghost apple-btn-sm"
+              onClick={fitView}
+              title="居中适应画布"
+            >
+              <Maximize2 size={13} /> 适应画布
+            </button>
+          )}
         </div>
 
         <span className="eraser-spacer" />
 
         <div className="eraser-toolbar-group">
-          <span className="eraser-meta">{infoText}</span>
-          {docDims && (
-            <>
-              <button
-                type="button"
-                className="apple-btn apple-btn-secondary apple-btn-sm"
-                onClick={() => void handoffResult('photo')}
-                title="将当前图像直接送到图片工坊继续处理"
-              >
-                <Send size={13} /> 发到图片工坊
-              </button>
-              <button
-                type="button"
-                className="apple-btn apple-btn-secondary apple-btn-sm"
-                onClick={() => void handoffResult('collage')}
-                title="将当前图像直接送到拼图工坊"
-              >
-                <LayoutGrid size={13} /> 发到拼图
-              </button>
-            </>
-          )}
+          <span className="eraser-meta-pill">{infoText}</span>
           <button
             type="button"
-            className="apple-btn apple-btn-primary apple-btn-sm"
-            disabled={!docDims}
-            onClick={() => void exportPng()}
+            className="apple-btn apple-btn-secondary apple-btn-sm"
+            onClick={() => setModelOpen(true)}
           >
-            <Download size={14} /> 导出无损 PNG
+            <Cpu size={14} /> AI 模型{modelCached ? '（已缓存）' : ''}
           </button>
         </div>
       </div>
 
       <div className="eraser-workspace">
-        <div
-          ref={stageRef}
-          className="eraser-stage"
-          onDragEnter={(e) => {
-            e.preventDefault()
-            setIsDropping(true)
-          }}
-          onDragOver={(e) => {
-            e.preventDefault()
-            setIsDropping(true)
-          }}
-          onDragLeave={(e) => {
-            if (e.target === stageRef.current) setIsDropping(false)
-          }}
-          onDrop={handleDropStage}
-        >
+        <div ref={stageRef} className="eraser-stage">
           <canvas
             ref={canvasRef}
             className="eraser-canvas"
@@ -1099,28 +1073,61 @@ export default function EraserPage() {
 
           {!docDims && (
             <div className="eraser-empty">
-              <div className="eraser-empty-card">
+              <div
+                className="eraser-empty-card"
+                role="button"
+                tabIndex={0}
+                onClick={() => fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    fileInputRef.current?.click()
+                  }
+                }}
+              >
+                <div className="eraser-empty-icon">
+                  <UploadCloud size={28} />
+                </div>
                 <h2 className="eraser-empty-title">框选消除与浮动贴纸</h2>
                 <p className="eraser-empty-hint">
-                  拖拽图片到这里，或 <kbd className="eraser-kbd">Ctrl+V</kbd> 粘贴截图。
-                  <br />
-                  框选艺术字、碎块或杂物后点「开始消除」；框外像素逐字节无损保留。
-                  <br />
-                  <kbd className="eraser-kbd">滚轮</kbd> 缩放 · <kbd className="eraser-kbd">空格+拖动</kbd> 平移 ·{' '}
-                  <kbd className="eraser-kbd">Delete</kbd> 删除 · <kbd className="eraser-kbd">Ctrl+Z</kbd> 撤销
+                  框选艺术字、水印或杂物后一键消除，框外像素逐字节无损保留
                 </p>
+                <div className="eraser-empty-formats">
+                  <span>PNG</span>
+                  <span>JPG</span>
+                  <span>WebP</span>
+                  <span>无损导出</span>
+                </div>
+                <div className="eraser-empty-shortcuts">
+                  <span>
+                    <kbd className="eraser-kbd">Ctrl+V</kbd> 粘贴
+                  </span>
+                  <span>
+                    <kbd className="eraser-kbd">滚轮</kbd> 缩放
+                  </span>
+                  <span>
+                    <kbd className="eraser-kbd">空格+拖动</kbd> 平移
+                  </span>
+                  <span>
+                    <kbd className="eraser-kbd">Delete</kbd> 删除
+                  </span>
+                  <span>
+                    <kbd className="eraser-kbd">Ctrl+Z</kbd> 撤销
+                  </span>
+                </div>
                 <button
                   type="button"
                   className="apple-btn apple-btn-primary"
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    fileInputRef.current?.click()
+                  }}
                 >
-                  <Upload size={15} /> 选择图片开始
+                  <Upload size={15} /> 选择图片或拖拽至此处
                 </button>
               </div>
             </div>
           )}
-
-          {isDropping && <div className="eraser-drop-overlay">松开以载入图片</div>}
 
           {busyText && (
             <div className="eraser-busy-overlay">
@@ -1139,230 +1146,262 @@ export default function EraserPage() {
         </div>
 
         <aside className="eraser-sidebar">
-          <div className="eraser-sec">
-            <h3 className="eraser-sec-title">操作模式</h3>
-            <div className="eraser-seg">
-              <button
-                type="button"
-                className={`eraser-seg-btn${tool === 'box' ? ' is-active' : ''}`}
-                onClick={() => setTool('box')}
-              >
-                <Eraser size={13} style={{ display: 'inline', marginRight: 4, verticalAlign: -2 }} />
-                框选消除
-              </button>
-              <button
-                type="button"
-                className={`eraser-seg-btn${tool === 'sticker' ? ' is-active' : ''}`}
-                onClick={() => setTool('sticker')}
-              >
-                <Sparkles size={13} style={{ display: 'inline', marginRight: 4, verticalAlign: -2 }} />
-                素材贴纸
-              </button>
+          <div className="eraser-sidebar-scroll">
+            <div className="eraser-sec">
+              <h3 className="eraser-sec-title">操作模式</h3>
+              <div className="eraser-seg">
+                <button
+                  type="button"
+                  className={`eraser-seg-btn${tool === 'box' ? ' is-active' : ''}`}
+                  onClick={() => setTool('box')}
+                >
+                  <Eraser size={13} style={{ display: 'inline', marginRight: 4, verticalAlign: -2 }} />
+                  框选消除
+                </button>
+                <button
+                  type="button"
+                  className={`eraser-seg-btn${tool === 'sticker' ? ' is-active' : ''}`}
+                  onClick={() => setTool('sticker')}
+                >
+                  <Sparkles size={13} style={{ display: 'inline', marginRight: 4, verticalAlign: -2 }} />
+                  素材贴纸
+                </button>
+              </div>
+            </div>
+
+            {tool === 'box' ? (
+              <div className="eraser-sec">
+                <h3 className="eraser-sec-title">
+                  <span>消除选框</span>
+                  <span>{rects.length > 0 ? `${rects.length} 处` : ''}</span>
+                </h3>
+                <div className="eraser-list">
+                  {rects.length === 0 ? (
+                    <p className="eraser-meta">在左侧图片上拖出矩形框即可开始</p>
+                  ) : (
+                    rects.map((r, i) => (
+                      <div
+                        key={`${i}_${r.x}_${r.y}`}
+                        className={`eraser-row${i === selRect ? ' is-active' : ''}`}
+                        onClick={() => setSelRect(i)}
+                      >
+                        <span className="eraser-row-idx">{i + 1}</span>
+                        <span className="eraser-row-name">
+                          {r.w}×{r.h}
+                        </span>
+                        <button
+                          type="button"
+                          className="eraser-row-del"
+                          onClick={(ev) => {
+                            ev.stopPropagation()
+                            setRects((prev) => prev.filter((_, idx) => idx !== i))
+                            setSelRect(-1)
+                          }}
+                        >
+                          删除
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="eraser-field">
+                  <span>边缘外扩</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={24}
+                    step={1}
+                    value={grow}
+                    onChange={(e) => setGrow(Number(e.target.value))}
+                  />
+                  <span className="eraser-field-val">{grow}px</span>
+                </div>
+
+                <div className="eraser-field">
+                  <span>消除引擎</span>
+                  <select
+                    className="apple-select"
+                    style={{ minWidth: 186, flex: '1 1 180px', height: 32, fontSize: 12.5 }}
+                    value={engine}
+                    onChange={(e) => setEngine(e.target.value as EraserEngine)}
+                  >
+                    <option value="ai">AI 精细（LaMa）</option>
+                    <option value="js">快速本地（PatchMatch）</option>
+                  </select>
+                </div>
+
+                {rects.length > 0 && (
+                  <p className="eraser-run-hint">
+                    选中 {rects.length} 处 · {totalArea.toLocaleString()} 像素 · 预计约{' '}
+                    {estSec < 1 ? '<1' : estSec.toFixed(1)} 秒
+                    {engine === 'ai' && !modelCached ? '（首次需拉取模型，或先点顶栏「AI 模型」预缓存）' : ''}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="eraser-sec">
+                <h3 className="eraser-sec-title">
+                  <span>共享本地素材库</span>
+                  <span>{assetList.length > 0 ? `${assetList.length} 个` : ''}</span>
+                </h3>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button
+                    type="button"
+                    className="apple-btn apple-btn-secondary apple-btn-sm"
+                    style={{ flex: 1 }}
+                    onClick={() => void handlePickDir()}
+                  >
+                    <FolderOpen size={13} /> 扫描文件夹
+                  </button>
+                  <button
+                    type="button"
+                    className="apple-btn apple-btn-secondary apple-btn-sm"
+                    style={{ flex: 1 }}
+                    onClick={() => assetFilesRef.current?.click()}
+                  >
+                    <ImagePlus size={13} /> 添加图片
+                  </button>
+                </div>
+
+                <div className="eraser-asset-grid">
+                  {assetList.map((a) => (
+                    <div
+                      key={a.id}
+                      className="eraser-thumb"
+                      title={`${a.name}（${a.width}×${a.height}）点击叠加为贴纸`}
+                      onClick={() => addSticker(a)}
+                    >
+                      <img src={a.thumb} alt={a.name} />
+                      <button
+                        type="button"
+                        className="eraser-thumb-del"
+                        title="删除素材"
+                        onClick={(ev) => {
+                          ev.stopPropagation()
+                          void removeSharedAsset(a.id).then(() => {
+                            setStickers((prev) => prev.filter((s) => s.assetId !== a.id))
+                            return reloadAssets()
+                          })
+                        }}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                {assetList.length === 0 && (
+                  <p className="eraser-meta" style={{ marginTop: 8 }}>
+                    与拼图工坊共用本地素材库，透明 PNG 贴纸点击即可叠加。
+                  </p>
+                )}
+
+                <h3 className="eraser-sec-title" style={{ marginTop: 14 }}>
+                  <span>贴纸图层</span>
+                  <span>{stickers.length > 0 ? `${stickers.length} 层` : ''}</span>
+                </h3>
+                <div className="eraser-list">
+                  {stickers.length === 0 ? (
+                    <p className="eraser-meta">暂未添加贴纸，点击上方缩略图叠加</p>
+                  ) : (
+                    stickers
+                      .slice()
+                      .sort((a, b) => b.z - a.z)
+                      .map((stk) => {
+                        const idx = stickers.findIndex((x) => x.id === stk.id)
+                        const a = assetList.find((x) => x.id === stk.assetId)
+                        return (
+                          <div
+                            key={stk.id}
+                            className={`eraser-row${idx === selSticker ? ' is-active' : ''}`}
+                            onClick={() => setSelSticker(idx)}
+                          >
+                            <span className="eraser-row-idx">{stk.z}</span>
+                            <span className="eraser-row-name">{a?.name ?? '贴纸'}</span>
+                            <button
+                              type="button"
+                              className="eraser-row-del"
+                              onClick={(ev) => {
+                                ev.stopPropagation()
+                                const next = stickers.filter((x) => x.id !== stk.id)
+                                setStickers(next)
+                                setSelSticker(-1)
+                                scheduleSave(next, tool)
+                              }}
+                            >
+                              删除
+                            </button>
+                          </div>
+                        )
+                      })
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="eraser-sec eraser-sec-tips">
+              <h3 className="eraser-sec-title">说明与隐私</h3>
+              <div className="eraser-tips">
+                仅修改<strong>框内像素</strong>，框外逐字节原样保留，固定输出无损 PNG；贴纸位于独立图层，导出或流转时合成。
+              </div>
             </div>
           </div>
 
-          {tool === 'box' ? (
-            <div className="eraser-sec">
-              <h3 className="eraser-sec-title">
-                <span>消除选框</span>
-                <span>{rects.length > 0 ? `${rects.length} 处` : ''}</span>
-              </h3>
-              <div className="eraser-list">
-                {rects.length === 0 ? (
-                  <p className="eraser-meta">在左侧图片上拖出矩形框即可开始</p>
-                ) : (
-                  rects.map((r, i) => (
-                    <div
-                      key={`${i}_${r.x}_${r.y}`}
-                      className={`eraser-row${i === selRect ? ' is-active' : ''}`}
-                      onClick={() => setSelRect(i)}
-                    >
-                      <span className="eraser-row-idx">{i + 1}</span>
-                      <span className="eraser-row-name">
-                        {r.w}×{r.h}
-                      </span>
-                      <button
-                        type="button"
-                        className="eraser-row-del"
-                        onClick={(ev) => {
-                          ev.stopPropagation()
-                          setRects((prev) => prev.filter((_, idx) => idx !== i))
-                          setSelRect(-1)
-                        }}
-                      >
-                        删除
-                      </button>
-                    </div>
-                  ))
-                )}
-              </div>
-
-              <div className="eraser-field">
-                <span>边缘外扩</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={24}
-                  step={1}
-                  value={grow}
-                  onChange={(e) => setGrow(Number(e.target.value))}
-                />
-                <span className="eraser-field-val">{grow}px</span>
-              </div>
-
-              <div className="eraser-field">
-                <span>消除引擎</span>
-                <select
-                  className="apple-select"
-                  style={{ minWidth: 186, flex: '1 1 180px', height: 32, fontSize: 12.5 }}
-                  value={engine}
-                  onChange={(e) => setEngine(e.target.value as EraserEngine)}
-                >
-                  <option value="ai">AI 精细（LaMa）</option>
-                  <option value="js">快速本地（PatchMatch）</option>
-                </select>
-              </div>
-
+          <div className="eraser-sidebar-footer">
+            {tool === 'box' && (
               <button
                 type="button"
-                className="apple-btn apple-btn-primary"
-                style={{ width: '100%', marginTop: 8 }}
+                className="apple-btn apple-btn-primary eraser-cta-btn"
                 disabled={rects.length === 0 || Boolean(busyText)}
                 onClick={() => void runErase()}
               >
-                <Eraser size={15} /> 开始消除
+                <Eraser size={15} />
+                {rects.length > 0 ? `开始消除（${rects.length} 处）` : '请先在画布框选区域'}
               </button>
-
-              {rects.length > 0 && (
-                <p className="eraser-run-hint">
-                  选中 {rects.length} 处 · {totalArea.toLocaleString()} 像素 · 预计约{' '}
-                  {estSec < 1 ? '<1' : estSec.toFixed(1)} 秒
-                  {engine === 'ai' && !modelCached ? '（首次需拉取模型，或先点顶栏「AI 模型」预缓存）' : ''}
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="eraser-sec">
-              <h3 className="eraser-sec-title">
-                <span>共享本地素材库</span>
-                <span>{assetList.length > 0 ? `${assetList.length} 个` : ''}</span>
-              </h3>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <button
-                  type="button"
-                  className="apple-btn apple-btn-secondary apple-btn-sm"
-                  style={{ flex: 1 }}
-                  onClick={() => void handlePickDir()}
-                >
-                  <FolderOpen size={13} /> 扫描文件夹
-                </button>
-                <button
-                  type="button"
-                  className="apple-btn apple-btn-secondary apple-btn-sm"
-                  style={{ flex: 1 }}
-                  onClick={() => assetFilesRef.current?.click()}
-                >
-                  <ImagePlus size={13} /> 添加图片
-                </button>
-              </div>
-
-              <div className="eraser-asset-grid">
-                {assetList.map((a) => (
-                  <div
-                    key={a.id}
-                    className="eraser-thumb"
-                    title={`${a.name}（${a.width}×${a.height}）点击叠加为贴纸`}
-                    onClick={() => addSticker(a)}
-                  >
-                    <img src={a.thumb} alt={a.name} />
-                    <button
-                      type="button"
-                      className="eraser-thumb-del"
-                      title="删除素材"
-                      onClick={(ev) => {
-                        ev.stopPropagation()
-                        void removeSharedAsset(a.id).then(() => {
-                          setStickers((prev) => prev.filter((s) => s.assetId !== a.id))
-                          return reloadAssets()
-                        })
-                      }}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-              {assetList.length === 0 && (
-                <p className="eraser-meta" style={{ marginTop: 8 }}>
-                  与拼图工坊共用本地素材库，透明 PNG 贴纸点击即可叠加。
-                </p>
-              )}
-
-              <h3 className="eraser-sec-title" style={{ marginTop: 14 }}>
-                <span>贴纸图层</span>
-                <span>{stickers.length > 0 ? `${stickers.length} 层` : ''}</span>
-              </h3>
-              <div className="eraser-list">
-                {stickers.length === 0 ? (
-                  <p className="eraser-meta">暂未添加贴纸，点击上方缩略图叠加</p>
-                ) : (
-                  stickers
-                    .slice()
-                    .sort((a, b) => b.z - a.z)
-                    .map((stk) => {
-                      const idx = stickers.findIndex((x) => x.id === stk.id)
-                      const a = assetList.find((x) => x.id === stk.assetId)
-                      return (
-                        <div
-                          key={stk.id}
-                          className={`eraser-row${idx === selSticker ? ' is-active' : ''}`}
-                          onClick={() => setSelSticker(idx)}
-                        >
-                          <span className="eraser-row-idx">{stk.z}</span>
-                          <span className="eraser-row-name">{a?.name ?? '贴纸'}</span>
-                          <button
-                            type="button"
-                            className="eraser-row-del"
-                            onClick={(ev) => {
-                              ev.stopPropagation()
-                              const next = stickers.filter((x) => x.id !== stk.id)
-                              setStickers(next)
-                              setSelSticker(-1)
-                              scheduleSave(next, tool)
-                            }}
-                          >
-                            删除
-                          </button>
-                        </div>
-                      )
-                    })
-                )}
-              </div>
-            </div>
-          )}
-
-          <div className="eraser-sec">
-            <h3 className="eraser-sec-title">说明与隐私</h3>
-            <div className="eraser-tips">
-              仅修改<strong>框内像素</strong>，框外逐字节原样保留，固定输出无损 PNG。
-              <br />
-              贴纸位于独立图层，执行消除不会糊掉已叠加贴纸，导出或流转时再合成。
-              <br />
-              素材库与拼图工坊本地 IndexedDB 互通，图片绝不上传服务器。
-            </div>
+            )}
+            <button
+              type="button"
+              className={`apple-btn ${tool === 'sticker' ? 'apple-btn-primary' : 'apple-btn-secondary'} eraser-cta-btn`}
+              disabled={!docDims}
+              onClick={() => void exportPng()}
+            >
+              <Download size={15} /> 导出无损 PNG
+            </button>
             {docDims && (
-              <button
-                type="button"
-                className="apple-btn apple-btn-ghost apple-btn-sm"
-                style={{ marginTop: 10 }}
-                onClick={fitView}
-              >
-                居中适应画布
-              </button>
+              <div className="eraser-handoff-row">
+                <button
+                  type="button"
+                  className="apple-btn apple-btn-ghost apple-btn-sm"
+                  style={{ flex: 1 }}
+                  onClick={() => void handoffResult('photo')}
+                  title="将当前图像直接送到图片工坊继续处理"
+                >
+                  <Send size={13} /> 发图片工坊
+                </button>
+                <button
+                  type="button"
+                  className="apple-btn apple-btn-ghost apple-btn-sm"
+                  style={{ flex: 1 }}
+                  onClick={() => void handoffResult('collage')}
+                  title="将当前图像直接送到拼图工坊"
+                >
+                  <LayoutGrid size={13} /> 发拼图工坊
+                </button>
+              </div>
             )}
           </div>
         </aside>
       </div>
+
+      {isDropping && (
+        <div className="eraser-global-drop" onClick={dismissDrop} aria-hidden="true">
+          <div className="eraser-global-drop-card">
+            <UploadCloud size={32} />
+            <strong>松手即可载入图片到框选消除</strong>
+            <span>纯本地处理 · 框外像素逐字节无损保留</span>
+          </div>
+        </div>
+      )}
 
       <input
         ref={fileInputRef}

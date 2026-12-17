@@ -48,12 +48,15 @@ export default function FileUpload({
           e.preventDefault()
           setDragging(true)
         }}
-        onDragLeave={() => setDragging(false)}
+        onDragLeave={(e) => {
+          if (e.currentTarget.contains(e.relatedTarget as Node)) return
+          setDragging(false)
+        }}
         onDrop={handleDrop}
-        className="relative rounded-2xl p-8 text-center cursor-pointer transition-all duration-150"
+        className="relative rounded-2xl p-9 text-center cursor-pointer transition-all duration-150"
         style={{
-          border: `1.5px dashed ${dragging ? 'var(--ks-accent)' : 'var(--ks-border-strong)'}`,
-          background: dragging ? 'var(--ks-accent-soft)' : 'var(--ks-bg-subtle)',
+          border: `1.5px dashed ${dragging ? 'var(--ks-accent)' : 'rgba(0, 113, 227, 0.32)'}`,
+          background: dragging ? 'var(--ks-accent-soft)' : '#f8fafd',
         }}
       >
         <input

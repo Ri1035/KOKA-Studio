@@ -1942,6 +1942,185 @@
 }
 .long-stack-actions button:disabled { opacity: 0.35; cursor: not-allowed; }
 
+/* ── v1.9 升级：吸底常驻导出条、底部悬浮空态胶囊、长拼图空态卡片与全页防卡拖放蒙层 ── */
+.collage-sidebar-footer {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--border);
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.collage-export-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.collage-export-dim {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.collage-format-pills {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: #eceef2;
+  gap: 2px;
+}
+
+.collage-fmt-pill {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.collage-fmt-pill:hover {
+  color: var(--text);
+}
+
+.collage-fmt-pill.is-active {
+  background: #ffffff;
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.stage-empty-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.12);
+  max-width: calc(100% - 32px);
+}
+
+.stage-empty-dock .stage-empty-btn {
+  width: auto;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+  flex-shrink: 0;
+  box-shadow: none;
+}
+
+.stage-empty-dock .stage-empty-hint {
+  font-size: 12.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.long-empty-card {
+  margin: auto;
+  width: 100%;
+  max-width: 460px;
+  padding: 34px 28px;
+  border-radius: 20px;
+  background: var(--panel);
+  border: 1.5px dashed rgba(0, 113, 227, 0.34);
+  box-shadow: var(--shadow);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.long-empty-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.long-empty-card h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.long-empty-card p {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+
+.long-empty-card .stage-empty-btn {
+  width: auto;
+  height: 38px;
+  padding: 0 22px;
+  font-size: 13.5px;
+}
+
+.long-empty-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.collage-drop-overlay {
+  position: fixed;
+  inset: 14px;
+  z-index: 60;
+  border-radius: 20px;
+  border: 2px dashed var(--accent);
+  background: rgba(235, 245, 255, 0.88);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.collage-drop-card {
+  padding: 26px 34px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: var(--shadow-lg);
+  color: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.collage-drop-card strong {
+  font-size: 15.5px;
+  color: var(--text);
+}
+
+.collage-drop-card span {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
 .btn-primary {
   border-radius: var(--radius-pill);
 }

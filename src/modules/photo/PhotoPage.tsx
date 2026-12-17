@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { AlertTriangle, Archive, Download, Loader2, Play, UploadCloud } from 'lucide-react'
+import { useGlobalFileDrop } from '../../shared/useGlobalFileDrop'
 import { useWorkbenchTransfer } from '../../shared/workbenchTransfer'
 import { ModeTabs } from './components/ModeTabs'
 import { MODE_META } from './components/modeMeta'
@@ -67,7 +68,6 @@ export default function PhotoPage() {
   const [notice, setNotice] = useState('')
   const [zipPercent, setZipPercent] = useState<number | null>(null)
   const [lastRunSpecKey, setLastRunSpecKey] = useState('')
-  const [globalDragging, setGlobalDragging] = useState(false)
 
   const {
     tasks,
@@ -116,54 +116,23 @@ export default function PhotoPage() {
     if (incoming.length > 0) addFiles(incoming)
   }, [consumePhotoFiles, addFiles])
 
-  // 全页拖放导入 + Ctrl+V 剪贴板粘贴图片（捕获阶段统一接管，绝不卡蒙层/绝不重复导入）
-  useEffect(() => {
-    if (isStandalone) return
-
-    const hasFiles = (dt: DataTransfer | null) =>
-      Boolean(dt && Array.from(dt.types).includes('Files'))
-
-    const dismiss = () => setGlobalDragging(false)
-
-    const onDragEnter = (e: DragEvent) => {
-      if (!hasFiles(e.dataTransfer)) return
-      e.preventDefault()
-      setGlobalDragging(true)
-    }
-    const onDragOver = (e: DragEvent) => {
-      if (!hasFiles(e.dataTransfer)) return
-      e.preventDefault()
-      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'
-      setGlobalDragging(true)
-    }
-    const onDragLeave = (e: DragEvent) => {
-      if (!hasFiles(e.dataTransfer)) return
-      const leftWindow =
-        e.relatedTarget === null ||
-        e.clientX <= 0 ||
-        e.clientY <= 0 ||
-        e.clientX >= window.innerWidth ||
-        e.clientY >= window.innerHeight
-      if (leftWindow) dismiss()
-    }
-    const onDrop = (e: DragEvent) => {
-      dismiss()
-      if (!e.dataTransfer?.files?.length) return
-      e.preventDefault()
-      const { accepted, rejectedMessage } = filterFilesForMode(mode, e.dataTransfer.files)
+  const handleDropFiles = useCallback(
+    (files: FileList) => {
+      const { accepted, rejectedMessage } = filterFilesForMode(mode, files)
       if (rejectedMessage) setNotice(rejectedMessage)
       if (accepted.length > 0) handleFiles(accepted)
-    }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') dismiss()
-    }
-    const onPointerMove = (e: PointerEvent) => {
-      // 无按键按下时不可能处于外部文件拖拽态，兜底瞬间清除任何残留蒙层
-      if (e.buttons === 0) dismiss()
-    }
-    const onVisibilityChange = () => {
-      if (document.hidden) dismiss()
-    }
+    },
+    [handleFiles, mode, setNotice],
+  )
+
+  const { dragging: globalDragging, dismiss: dismissDrop } = useGlobalFileDrop({
+    enabled: !isStandalone,
+    onDropFiles: handleDropFiles,
+  })
+
+  // Ctrl+V 剪贴板粘贴图片（仅批量/画布模式启用）
+  useEffect(() => {
+    if (isStandalone) return
     const onPaste = (e: ClipboardEvent) => {
       const files = Array.from(e.clipboardData?.files ?? []).filter((f) =>
         f.type.startsWith('image/'),
@@ -176,29 +145,8 @@ export default function PhotoPage() {
       if (accepted.length > 0) handleFiles(accepted)
     }
 
-    window.addEventListener('dragenter', onDragEnter)
-    window.addEventListener('dragover', onDragOver)
-    window.addEventListener('dragleave', onDragLeave)
-    window.addEventListener('drop', onDrop, true)
-    window.addEventListener('dragend', dismiss)
-    window.addEventListener('blur', dismiss)
-    window.addEventListener('keydown', onKeyDown)
-    window.addEventListener('pointermove', onPointerMove)
-    document.addEventListener('visibilitychange', onVisibilityChange)
     window.addEventListener('paste', onPaste)
-    return () => {
-      dismiss()
-      window.removeEventListener('dragenter', onDragEnter)
-      window.removeEventListener('dragover', onDragOver)
-      window.removeEventListener('dragleave', onDragLeave)
-      window.removeEventListener('drop', onDrop, true)
-      window.removeEventListener('dragend', dismiss)
-      window.removeEventListener('blur', dismiss)
-      window.removeEventListener('keydown', onKeyDown)
-      window.removeEventListener('pointermove', onPointerMove)
-      document.removeEventListener('visibilitychange', onVisibilityChange)
-      window.removeEventListener('paste', onPaste)
-    }
+    return () => window.removeEventListener('paste', onPaste)
   }, [handleFiles, isStandalone, mode])
 
   const handleModeChange = (next: ModeId) => {
@@ -359,7 +307,7 @@ export default function PhotoPage() {
       {globalDragging && !isStandalone && (
         <div
           className="photo-drop-overlay"
-          onClick={() => setGlobalDragging(false)}
+          onClick={dismissDrop}
           aria-hidden="true"
         >
           <div className="photo-drop-overlay-card">

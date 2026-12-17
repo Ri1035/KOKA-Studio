@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import { useParams, Link } from 'react-router'
-import { ArrowLeft, CheckCircle2, Download } from 'lucide-react'
+import { CheckCircle2, Download } from 'lucide-react'
 import { getToolById } from '../data/tools'
 import { useI18n } from '../i18n'
 import FileUpload from '../components/FileUpload'
 import ProgressBar from '../components/ProgressBar'
-import { ToolIcon } from '../components/ToolIcon'
+import ToolShell from '../components/ToolShell'
 import { ImageHandoffButtons } from '../components/ImageHandoffButtons'
 import { cancelCurrentFFmpeg, isCancelledError, runFFmpegTask } from '../lib/ffmpegEngine'
 import { makeIoNames } from '../lib/fileUrl'
@@ -13,9 +13,9 @@ import { generateFFmpegArgs, QUALITY_OPTIONS } from '../lib/ffmpegCommands'
 import { transcodeWithFallback, type NativeContainer } from '../lib/webcodecs'
 import { replaceExtension, downloadBlob, formatFileSize } from '../lib/utils'
 
-export default function GenericToolPage() {
-  const { id } = useParams<{ id: string }>()
-  const tool = getToolById(id || '')
+export default function GenericToolPage({ forcedId }: { forcedId?: string }) {
+  const { id: paramId } = useParams<{ id: string }>()
+  const tool = getToolById(forcedId ?? paramId ?? '')
   const { t } = useI18n()
 
   const [file, setFile] = useState<File | null>(null)
@@ -107,30 +107,7 @@ export default function GenericToolPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-7 animate-fade-in w-full">
-      <div className="mb-5">
-        <Link
-          to="/video"
-          className="inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
-          style={{ color: 'var(--ks-text-secondary)' }}
-        >
-          <ArrowLeft size={15} />
-          {t('back')}
-        </Link>
-        <div className="flex items-center gap-3.5 mt-3">
-          <ToolIcon toolId={tool.id} category={tool.category} size={20} boxSize={44} />
-          <div>
-            <h1 className="text-xl font-bold" style={{ color: 'var(--ks-text)', margin: 0 }}>
-              {tool.name}
-            </h1>
-            <p className="text-sm" style={{ color: 'var(--ks-text-secondary)', margin: '2px 0 0' }}>
-              {tool.description}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="card p-6">
+    <ToolShell tool={tool}>
         {!result ? (
           <>
             <FileUpload
@@ -273,7 +250,6 @@ export default function GenericToolPage() {
             <ImageHandoffButtons blob={result.blob} name={result.name} />
           </div>
         )}
-      </div>
-    </div>
+    </ToolShell>
   )
 }
